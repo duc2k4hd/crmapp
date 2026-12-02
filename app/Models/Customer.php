@@ -95,6 +95,16 @@ class Customer extends Model
         return $this->morphMany(Note::class, 'notable')->orderByDesc('created_at');
     }
 
+    public function opportunities(): HasMany
+    {
+        return $this->hasMany(Opportunity::class)->orderByDesc('created_at');
+    }
+
+    public function activities(): MorphToMany
+    {
+        return $this->morphToMany(Activity::class, 'relatable', 'activity_relations')->orderByDesc('created_at');
+    }
+
     public function initials(): string
     {
         $words = preg_split('/\s+/u', trim($this->name)) ?: [];

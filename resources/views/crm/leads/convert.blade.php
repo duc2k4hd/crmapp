@@ -95,6 +95,23 @@
                 </div>
             </div>
 
+            <div class="p-3 border border-[#E2E8F0] rounded space-y-2">
+                <label class="flex items-center gap-2 text-[13px] font-medium">
+                    <input type="checkbox" name="create_opportunity" value="1" class="rounded border-[#E2E8F0]">
+                    <span>Tạo Cơ Hội Bán Hàng ngay khi chuyển đổi</span>
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[12px] text-[#64748B] mb-1">Tên cơ hội</label>
+                        <input type="text" name="opportunity_name" value="Cơ hội - {{ $lead->company_name ?: $lead->full_name }}" class="w-full h-8 px-2.5 border border-[#E2E8F0] rounded text-[13px]">
+                    </div>
+                    <div>
+                        <label class="block text-[12px] text-[#64748B] mb-1">Giá trị dự kiến (₫)</label>
+                        <input type="number" name="opportunity_value" value="{{ $lead->expected_budget ?? 0 }}" min="0" class="w-full h-8 px-2.5 border border-[#E2E8F0] rounded text-[13px] tabular-nums">
+                    </div>
+                </div>
+            </div>
+
             <div class="flex items-center gap-2 pt-2">
                 <button type="submit" class="h-9 px-4 rounded bg-[#2563EB] hover:bg-[#3B82F6] text-white text-[13px] font-medium">
                     Xác Nhận Chuyển Đổi

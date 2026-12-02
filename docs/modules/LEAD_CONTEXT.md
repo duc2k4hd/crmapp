@@ -20,4 +20,4 @@
 18. **Edge cases:** Chuyển đổi trùng do double-click; khách hàng đã tồn tại trùng MST/SĐT nhưng người dùng muốn tạo liên hệ mới thuộc khách hàng đó.
 19. **Test cases:** `TC-LEAD-01..08`, `TC-CONV-01..09`.
 20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 2)` — Đã hoàn tất bảng `leads` & `lead_conversions`, `LeadScoringService`, `DuplicateDetectionService`, `ConvertLeadAction` (atomic transaction), `LeadController`, views `crm/leads/*` và kiểm thử qua `LeadPoolAndConversionTest`.
-21. **Các vấn đề đã biết:** Liên kết tạo Cơ hội trực tiếp trong màn hình chuyển đổi sẽ mở rộng thêm tại Phase 3.
+21. **Các vấn đề đã biết:** Đã mở rộng `ConvertLeadAction` tạo đồng thời Cơ hội trong cùng DB transaction tại Phase 3.

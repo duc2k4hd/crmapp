@@ -234,9 +234,13 @@ class LeadController extends Controller
             'create_contact' => ['nullable', 'boolean'],
             'existing_contact_id' => ['nullable', 'exists:contacts,id'],
             'contact_full_name' => ['nullable', 'string', 'max:150'],
+            'create_opportunity' => ['nullable', 'boolean'],
+            'opportunity_name' => ['nullable', 'string', 'max:200'],
+            'opportunity_value' => ['nullable', 'numeric', 'min:0'],
         ]);
 
         $validated['create_contact'] = $request->boolean('create_contact');
+        $validated['create_opportunity'] = $request->boolean('create_opportunity');
 
         /** @var User $actor */
         $actor = $request->user();

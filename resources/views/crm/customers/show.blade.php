@@ -214,6 +214,64 @@
                         <div class="py-6 text-center text-[#64748B]">Chưa có địa chỉ nào.</div>
                     @endforelse
                 </div>
+            @elseif ($activeTab === 'opportunities')
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-[14px] font-semibold">Cơ Hội Bán Hàng ({{ $customer->opportunities->count() }})</h2>
+                    <a href="{{ route('opportunities.create', ['customer_id' => $customer->id]) }}" class="h-8 px-3 rounded bg-[#2563EB] text-white text-[12.5px] font-medium inline-flex items-center">+ Tạo Cơ Hội</a>
+                </div>
+                <div class="divide-y divide-[#E2E8F0] text-[13px]">
+                    @forelse ($customer->opportunities as $opp)
+                        <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <a href="{{ route('opportunities.show', $opp) }}" class="font-medium text-[#2563EB] hover:underline">{{ $opp->code }} — {{ $opp->name }}</a>
+                                <div class="text-[12px] text-[#64748B]">Giai đoạn: {{ $opp->stage?->name ?? '—' }} · Xác suất {{ number_format((float) $opp->win_probability, 0) }}%</div>
+                            </div>
+                            <div class="text-right tabular-nums">
+                                <div class="font-semibold">{{ AppFormatter::money($opp->official_value) }}</div>
+                                <div class="text-[11.5px] text-[#64748B]">Kỳ vọng: {{ AppFormatter::money($opp->weighted_value) }}</div>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="py-6 text-center text-[#64748B]">Chưa có cơ hội bán hàng nào của khách hàng này.</div>
+                    @endforelse
+                </div>
+            @elseif ($activeTab === 'activities')
+                <form method="POST" action="{{ route('activities.store') }}" class="grid grid-cols-1 sm:grid-cols-5 gap-2 p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded mb-4">
+                    @csrf
+                    <input type="hidden" name="customer_id" value="{{ $customer->id }}">
+                    <select name="type" class="h-8 px-2 border border-[#E2E8F0] rounded text-[13px] bg-white">
+                        <option value="call">Cuộc gọi</option>
+                        <option value="task">Nhiệm vụ</option>
+                        <option value="meeting">Lịch hẹn</option>
+                        <option value="email">Email</option>
+                        <option value="care">Chăm sóc</option>
+                    </select>
+                    <input type="text" name="title" required placeholder="Nội dung hoạt động..." class="sm:col-span-2 h-8 px-2.5 border border-[#E2E8F0] rounded text-[13px] bg-white">
+                    <input type="date" name="planned_date" value="{{ now(config('crm.business_timezone'))->toDateString() }}" class="h-8 px-2 border border-[#E2E8F0] rounded text-[13px] bg-white">
+                    <button type="submit" class="h-8 px-3 rounded bg-[#2563EB] text-white text-[13px] font-medium">+ Lưu Hoạt Động</button>
+                </form>
+
+                <div class="divide-y divide-[#E2E8F0] text-[13px]">
+                    @forelse ($customer->activities as $act)
+                        <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="px-1.5 py-0.5 text-[11px] rounded bg-[#F8FAFC] border border-[#E2E8F0] uppercase mr-1">{{ $act->type }}</span>
+                                <span class="font-medium {{ $act->status === 'completed' ? 'line-through text-[#64748B]' : '' }}">{{ $act->title }}</span>
+                                <div class="text-[11.5px] text-[#64748B]">
+                                    Kế hoạch: {{ AppFormatter::date($act->planned_date) }} · Hạn: {{ AppFormatter::datetime($act->due_date) }} · Phụ trách: {{ $act->assignee?->name ?? '—' }}
+                                </div>
+                            </div>
+                            @if ($act->status !== 'completed')
+                                <form method="POST" action="{{ route('activities.complete', $act) }}">
+                                    @csrf
+                                    <button type="submit" class="text-[12px] text-[#16A34A] hover:underline font-medium">Hoàn thành</button>
+                                </form>
+                            @endif
+                        </div>
+                    @empty
+                        <div class="py-6 text-center text-[#64748B]">Chưa có hoạt động chăm sóc nào.</div>
+                    @endforelse
+                </div>
             @elseif ($activeTab === 'audit')
                 <div class="divide-y divide-[#E2E8F0] text-[13px]">
                     @forelse ($auditHistories as $log)

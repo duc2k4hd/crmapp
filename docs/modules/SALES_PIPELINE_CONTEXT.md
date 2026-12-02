@@ -19,5 +19,5 @@
 17. **Module phụ thuộc:** `OPPORTUNITY`, `WORKFLOW`, `APPROVAL`.
 18. **Edge cases:** Sửa xác suất mặc định của giai đoạn không tự ý ghi đè xác suất đã tùy chỉnh riêng trên các cơ hội đã đóng.
 19. **Test cases:** Thuộc `TC-OPP-01..09`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 3).
-21. **Các vấn đề đã biết:** Cần seed sẵn Pipeline chuẩn 8 bước ngay khi triển khai Phase 3.
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 3)` — Đã hoàn tất `sales_pipelines`, `pipeline_stages`, `SalesPipelineSeeder` (8 giai đoạn chuẩn), `SalesPipelineController` và màn hình `/settings/pipelines`.
+21. **Các vấn đề đã biết:** Kéo thả sắp xếp lại thứ tự giai đoạn trực tiếp trên UI có thể bổ sung khi cần tinh chỉnh nâng cao.

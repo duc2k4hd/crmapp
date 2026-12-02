@@ -8,6 +8,7 @@ use App\Models\Customer;
 use App\Models\Department;
 use App\Models\Lead;
 use App\Models\LeadPool;
+use App\Models\Opportunity;
 use App\Models\User;
 use App\Support\AppFormatter;
 
@@ -78,6 +79,26 @@ class GlobalSearchService
                 'subtitle' => implode(' · ', array_filter([$item->code, $item->job_title, $item->phone])),
                 'url' => route('contacts.show', $item),
                 'badge' => 'Liên hệ',
+            ])->all();
+        }
+
+        $opportunities = Opportunity::query()
+            ->with('customer:id,name')
+            ->where(function ($builder) use ($safeLike, $asciiLike): void {
+                $builder->where('code', 'like', $safeLike)
+                    ->orWhere('name', 'like', $safeLike)
+                    ->orWhere('search_text_ascii', 'like', $asciiLike);
+            })
+            ->limit(5)
+            ->get(['id', 'code', 'name', 'customer_id', 'official_value', 'status']);
+
+        if ($opportunities->isNotEmpty()) {
+            $groups['Cơ Hội Bán Hàng'] = $opportunities->map(fn (Opportunity $item): array => [
+                'id' => 'opp-'.$item->id,
+                'title' => $item->name,
+                'subtitle' => implode(' · ', array_filter([$item->code, $item->customer?->name, AppFormatter::money($item->official_value)])),
+                'url' => route('opportunities.show', $item),
+                'badge' => 'Cơ hội',
             ])->all();
         }
 

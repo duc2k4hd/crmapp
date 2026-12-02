@@ -9,10 +9,13 @@ use App\Http\Controllers\CrmCore\ContactController;
 use App\Http\Controllers\CrmCore\CustomerController;
 use App\Http\Controllers\CrmCore\LeadController;
 use App\Http\Controllers\CrmCore\LeadPoolController;
+use App\Http\Controllers\CustomerCare\ActivityController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProtectedFileController;
+use App\Http\Controllers\Sales\OpportunityController;
+use App\Http\Controllers\Sales\SalesPipelineController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
 
@@ -57,6 +60,23 @@ Route::middleware(['auth', 'crm.active', 'crm.2fa'])->group(function (): void {
 
     Route::resource('contacts', ContactController::class)->only(['index', 'create', 'store', 'show']);
     Route::post('/contacts/{contact}/customers/{customer}/resign', [ContactController::class, 'markResigned'])->name('contacts.resign');
+
+    // Sales Pipeline & Activities (Phase 3)
+    Route::get('/opportunities/kanban', [OpportunityController::class, 'kanban'])->name('opportunities.kanban');
+    Route::resource('opportunities', OpportunityController::class)->only(['index', 'create', 'store', 'show']);
+    Route::post('/opportunities/{opportunity}/move-stage', [OpportunityController::class, 'moveStage'])->name('opportunities.move-stage');
+    Route::post('/opportunities/{opportunity}/reopen', [OpportunityController::class, 'reopen'])->name('opportunities.reopen');
+
+    Route::get('/settings/pipelines', [SalesPipelineController::class, 'index'])->name('pipelines.index');
+    Route::post('/settings/pipelines', [SalesPipelineController::class, 'store'])->name('pipelines.store');
+    Route::post('/settings/pipelines/{pipeline}/stages', [SalesPipelineController::class, 'storeStage'])->name('pipelines.stages.store');
+
+    Route::get('/tasks', [ActivityController::class, 'index'])->name('tasks.index');
+    Route::get('/activities', [ActivityController::class, 'index'])->name('activities.index');
+    Route::get('/calendar', [ActivityController::class, 'calendar'])->name('calendar.index');
+    Route::post('/activities', [ActivityController::class, 'store'])->name('activities.store');
+    Route::post('/activities/{activity}/complete', [ActivityController::class, 'complete'])->name('activities.complete');
+    Route::post('/activities/{activity}/reschedule', [ActivityController::class, 'reschedule'])->name('activities.reschedule');
 
     // Quản trị & Hệ thống
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

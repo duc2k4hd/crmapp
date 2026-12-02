@@ -19,5 +19,5 @@
 17. **Module phụ thuộc:** `SALES_PIPELINE`, `CUSTOMER`, `CONTACT`, `PRODUCT`, `QUOTATION`, `ORDER`, `ACTIVITY`, `COMPETITOR`.
 18. **Edge cases:** Tạo 3 báo giá cho cùng 1 cơ hội không làm nhân 3 giá trị Pipeline; cơ hội không có `official_value` hoặc xác suất = 0.
 19. **Test cases:** `TC-OPP-01..09`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 3).
-21. **Các vấn đề đã biết:** Không tự động chuyển cơ hội thành `won` chỉ vì mới tạo đơn nháp.
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 3)` — Đã hoàn tất `opportunities`, `opportunity_stage_histories`, `OpportunityForecastService`, `MoveOpportunityStageAction`, `ReopenOpportunityAction`, `OpportunityController`, giao diện Danh sách/Kanban/Chi tiết và kiểm thử qua `OpportunityAndActivityTest`, `OpportunityForecastServiceTest`.
+21. **Các vấn đề đã biết:** Liên kết sinh Báo giá / Đơn hàng từ Cơ hội sẽ bổ sung ở Phase 5–6.

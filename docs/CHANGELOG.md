@@ -1,5 +1,13 @@
 # Lịch Sử Thay Đổi (`CHANGELOG.md`)
 
+## [0.4.0-phase3] - 02/12/2026
+### Đã hoàn thành (Phase 3 — Sales Pipeline & Activities)
+- Tạo migration `2026_12_02_000003_create_sales_pipeline_and_activity_tables.php`, 7 Models (`SalesPipeline`, `PipelineStage`, `Opportunity`, `OpportunityStageHistory`, `Activity`, `ActivityRelation`, `ActivityReminder`) và `SalesPipelineSeeder` (8 giai đoạn chuẩn).
+- Triển khai `OpportunityForecastService` (`bcmath` tính doanh số kỳ vọng), `MoveOpportunityStageAction` (validate `required_fields` & `required_checklist`, ghi `opportunity_stage_histories`), `ReopenOpportunityAction`, `CreateActivityAction` (đa đối tượng không nhân bản), `RescheduleActivityPlannedDateAction` (giữ nguyên `due_date`).
+- Cập nhật `ConvertLeadAction` tạo đồng thời Cơ hội trong cùng DB transaction khi chuyển đổi Tiềm năng; cập nhật `DashboardController`, `GlobalSearchService` và Customer 360 Tabs `Cơ Hội` & `Hoạt Động`.
+- Xây dựng giao diện Danh sách Cơ hội, Kanban Pipeline kéo thả, Chi tiết Cơ hội, Cấu hình Quy trình bán hàng, Công việc hôm nay và Lịch làm việc.
+- Pass 27/27 PHPUnit tests (199 assertions), Laravel Pint và Vite build.
+
 ## [0.3.0-phase2] - 02/12/2026
 ### Đã hoàn thành (Phase 2 — CRM Core)
 - Tạo migration `2026_12_02_000002_create_crm_core_tables.php`, 12 Eloquent Models và `CrmCoreSeeder` (nguồn tiềm năng, nhóm/loại khách hàng).

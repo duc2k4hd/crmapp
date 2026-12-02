@@ -2,6 +2,7 @@
 
 namespace App\Domains\CrmCore\Actions;
 
+use App\Domains\Sales\Services\OpportunityForecastService;
 use App\Domains\System\Services\AuditLoggerService;
 use App\Domains\System\Services\NumberSequenceGenerator;
 use App\Models\Contact;
@@ -10,6 +11,9 @@ use App\Models\CustomerAddress;
 use App\Models\Lead;
 use App\Models\LeadConversion;
 use App\Models\Note;
+use App\Models\Opportunity;
+use App\Models\OpportunityStageHistory;
+use App\Models\SalesPipeline;
 use App\Models\User;
 use App\Support\AppFormatter;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +24,7 @@ class ConvertLeadAction
 {
     public function __construct(
         private readonly NumberSequenceGenerator $sequenceGenerator,
+        private readonly OpportunityForecastService $forecastService,
         private readonly AuditLoggerService $auditLogger,
     ) {}
 
@@ -170,16 +175,73 @@ class ConvertLeadAction
                 $customer->tags()->syncWithoutDetaching($lockedLead->tags->pluck('id')->all());
             }
 
+            $opportunity = null;
+            if (! empty($payload['create_opportunity'])) {
+                $pipeline = SalesPipeline::query()->where('is_default', true)->where('is_active', true)->first()
+                    ?? SalesPipeline::query()->where('is_active', true)->first();
+                $firstStage = $pipeline?->stages()->where('forecast_category', 'open')->orderBy('sort_order')->first();
+
+                if ($pipeline !== null && $firstStage !== null) {
+                    $oppName = trim((string) ($payload['opportunity_name'] ?? ''));
+                    if ($oppName === '') {
+                        $oppName = 'Cơ hội - '.$customer->name;
+                    }
+                    $oppValue = (string) ($payload['opportunity_value'] ?? $lockedLead->expected_budget ?? 0);
+                    $probability = (string) $firstStage->default_probability;
+
+                    $opportunity = Opportunity::query()->create([
+                        'code' => $this->sequenceGenerator->next('opportunity'),
+                        'name' => $oppName,
+                        'customer_id' => $customer->id,
+                        'contact_id' => $contact?->id,
+                        'source_lead_id' => $lockedLead->id,
+                        'pipeline_id' => $pipeline->id,
+                        'stage_id' => $firstStage->id,
+                        'expected_value' => $oppValue,
+                        'official_value' => $oppValue,
+                        'value_source' => 'manual',
+                        'win_probability' => $probability,
+                        'weighted_value' => $this->forecastService->calculateWeightedValue($oppValue, $probability),
+                        'need_summary' => $lockedLead->need,
+                        'interested_products' => $lockedLead->interested_products,
+                        'budget_amount' => $lockedLead->expected_budget,
+                        'owner_id' => $ownerId,
+                        'assigned_to' => $ownerId,
+                        'created_by' => $actor->id,
+                        'updated_by' => $actor->id,
+                        'department_id' => $actor->department_id,
+                        'status' => 'open',
+                        'stage_entered_at' => now(),
+                        'search_text_ascii' => AppFormatter::toAsciiSearchText($oppName.' '.$customer->name),
+                    ]);
+
+                    OpportunityStageHistory::query()->create([
+                        'opportunity_id' => $opportunity->id,
+                        'from_stage_id' => null,
+                        'to_stage_id' => $firstStage->id,
+                        'from_status' => null,
+                        'to_status' => 'open',
+                        'changed_by' => $actor->id,
+                        'changed_at' => now(),
+                        'duration_seconds_in_previous_stage' => 0,
+                        'value_at_change' => $opportunity->official_value,
+                        'reason' => 'Tạo từ chuyển đổi Tiềm năng '.$lockedLead->code,
+                    ]);
+                }
+            }
+
             $conversion = LeadConversion::query()->create([
                 'lead_id' => $lockedLead->id,
                 'target_customer_id' => $customer->id,
                 'target_contact_id' => $contact?->id,
+                'target_opportunity_id' => $opportunity?->id,
                 'conversion_mode' => $mode,
                 'field_mapping_json' => [
                     'source_lead_code' => $lockedLead->code,
                     'source_id' => $lockedLead->source_id,
                     'customer_code' => $customer->code,
                     'contact_code' => $contact?->code,
+                    'opportunity_code' => $opportunity?->code,
                 ],
                 'converted_by' => $actor->id,
                 'converted_at' => now(),

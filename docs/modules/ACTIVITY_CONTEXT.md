@@ -19,5 +19,5 @@
 17. **Module phụ thuộc:** `LEAD`, `CUSTOMER`, `CONTACT`, `OPPORTUNITY`, `QUOTATION`, `ORDER`, `NOTIFICATION`.
 18. **Edge cases:** Một cuộc họp liên quan cả Khách hàng, 2 Liên hệ và 1 Cơ hội chỉ tạo 1 bản ghi `activities` và 4 dòng `activity_relations`.
 19. **Test cases:** `TC-ACT-01..07`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 3).
-21. **Các vấn đề đã biết:** Không tạo giả nút gọi VoIP khi chưa kết nối tổng đài.
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 3)` — Đã hoàn tất `activities`, `activity_relations`, `activity_reminders`, `CreateActivityAction`, `RescheduleActivityPlannedDateAction`, `ActivityController`, màn hình Công việc (`/tasks`), Lịch tháng (`/calendar`), Timeline trên Customer 360 & Cơ hội, và kiểm thử qua `OpportunityAndActivityTest`.
+21. **Các vấn đề đã biết:** Job gửi nhắc việc tự động (`crmapp:process-activity-reminders`) sẽ nối ở Phase 14.

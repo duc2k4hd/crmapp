@@ -15,6 +15,8 @@
             'label' => 'Bàn Làm Việc',
             'items' => [
                 ['label' => 'Tổng Quan', 'route' => 'dashboard', 'icon' => 'layout-dashboard', 'active' => request()->routeIs('dashboard')],
+                ['label' => 'Công Việc Hôm Nay', 'route' => 'tasks.index', 'icon' => 'check', 'active' => request()->routeIs('tasks.*', 'activities.*')],
+                ['label' => 'Lịch Làm Việc', 'route' => 'calendar.index', 'icon' => 'history', 'active' => request()->routeIs('calendar.*')],
                 ['label' => 'Thông Báo', 'route' => 'notifications.index', 'icon' => 'bell', 'active' => request()->routeIs('notifications.*'), 'badge' => $unreadNotifications > 0 ? $unreadNotifications : null],
             ],
         ],
@@ -25,7 +27,7 @@
                 ['label' => 'Tiềm Năng', 'route' => 'leads.index', 'icon' => 'users', 'active' => request()->routeIs('leads.*')],
                 ['label' => 'Khách Hàng', 'route' => 'customers.index', 'icon' => 'users', 'active' => request()->routeIs('customers.*')],
                 ['label' => 'Liên Hệ', 'route' => 'contacts.index', 'icon' => 'users', 'active' => request()->routeIs('contacts.*')],
-                ['label' => 'Cơ Hội', 'phase' => 'P3', 'icon' => 'briefcase'],
+                ['label' => 'Cơ Hội', 'route' => 'opportunities.index', 'icon' => 'briefcase', 'active' => request()->routeIs('opportunities.*')],
                 ['label' => 'Báo Giá', 'phase' => 'P5', 'icon' => 'file-text'],
                 ['label' => 'Đơn Hàng', 'phase' => 'P6', 'icon' => 'shopping-cart'],
                 ['label' => 'Hàng Hóa', 'phase' => 'P4', 'icon' => 'package'],
@@ -34,6 +36,7 @@
         [
             'label' => 'Quản Trị Hệ Thống',
             'items' => [
+                ['label' => 'Quy Trình Bán Hàng', 'route' => 'pipelines.index', 'icon' => 'briefcase', 'active' => request()->routeIs('pipelines.*')],
                 ['label' => 'Nhật Ký Hệ Thống', 'route' => 'audit-logs.index', 'icon' => 'history', 'active' => request()->routeIs('audit-logs.*')],
                 ['label' => 'Bảo Mật & 2FA', 'route' => 'security.index', 'icon' => 'shield-check', 'active' => request()->routeIs('security.*')],
                 ['label' => 'Cài Đặt Hệ Thống', 'route' => 'settings.index', 'icon' => 'settings', 'active' => request()->routeIs('settings.*')],
@@ -282,9 +285,9 @@
             <x-crm.icon name="plus" class="w-4 h-4" />
         </span>
     </button>
-    <a href="{{ route('notifications.index') }}" class="flex flex-col items-center justify-center gap-0.5 text-[11px] {{ request()->routeIs('notifications.*') ? 'text-[#2563EB] font-semibold' : 'text-[#64748B]' }}">
-        <x-crm.icon name="bell" class="w-4 h-4" />
-        <span>Thông Báo</span>
+    <a href="{{ route('tasks.index') }}" class="flex flex-col items-center justify-center gap-0.5 text-[11px] {{ request()->routeIs('tasks.*', 'activities.*') ? 'text-[#2563EB] font-semibold' : 'text-[#64748B]' }}">
+        <x-crm.icon name="check" class="w-4 h-4" />
+        <span>Công Việc</span>
     </a>
     <button type="button" @click="mobileMoreOpen = true" class="flex flex-col items-center justify-center gap-0.5 text-[11px] text-[#64748B]">
         <x-crm.icon name="menu" class="w-4 h-4" />

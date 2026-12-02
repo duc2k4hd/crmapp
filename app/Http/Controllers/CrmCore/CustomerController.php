@@ -169,6 +169,8 @@ class CustomerController extends Controller
             'addresses',
             'contacts' => fn ($q) => $q->orderByPivot('is_primary', 'desc'),
             'noteEntries.creator',
+            'opportunities.stage',
+            'activities.assignee',
         ]);
 
         $auditHistories = AuditLog::query()
