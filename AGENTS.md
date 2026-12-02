@@ -1,3 +1,30 @@
+<crmapp-agent-rules>
+# Quy Tắc Bắt Buộc Khi Làm Việc Với Dự Án CRM App
+
+## 1. Tài Liệu Bắt Buộc Phải Đọc Trước Khi Code
+1. Luôn đọc `/docs/CONTEXT.md` trước khi bắt đầu bất kỳ tác vụ nào.
+2. Đọc file context của module liên quan trong `/docs/modules/<MODULE>_CONTEXT.md`.
+3. Đọc `/docs/BUSINESS_RULES.md` trước khi triển khai hoặc điều chỉnh logic nghiệp vụ.
+4. Đọc `/docs/STATE_MACHINES.md` trước khi sửa bất kỳ trạng thái hoặc luồng chuyển trạng thái nào.
+5. Đọc `/docs/PRICING_RULES.md` trước khi thay đổi logic tính giá, chiết khấu, thuế hoặc làm tròn.
+6. Đọc `/docs/SALES_RECOGNITION_RULES.md` trước khi thay đổi quy trình ghi nhận, điều chỉnh hoặc hủy doanh số.
+7. Đọc `/docs/REPORT_FORMULAS.md` trước khi sửa công thức thống kê, Dashboard hoặc KPI.
+8. Kiểm tra `/docs/research/FEATURE_PARITY_MATRIX.md` để đối chiếu phạm vi đã xác minh với MISA AMIS CRM.
+
+## 2. Nguyên Tắc Bất Biến
+- Không tự ý thay đổi nghiệp vụ đã thống nhất nếu chưa cập nhật `/docs/DECISIONS.md` và được xác nhận.
+- Không xóa dữ liệu lịch sử (chứng từ, sổ cái doanh số, sổ cái tồn kho, công nợ, audit log).
+- Không dùng `float`/`double` cho giá trị tiền tệ hoặc số lượng tài chính; bắt buộc dùng decimal arithmetic.
+- Không bỏ qua kiểm thử; mọi thay đổi nghiệp vụ phải kèm test chạy pass sau lần sửa cuối cùng.
+- Không cập nhật trực tiếp trạng thái chứng từ hoặc tồn kho bỏ qua Action/State Machine và Ledger.
+- Luôn cập nhật file context module, `/docs/PROGRESS.md`, `/docs/research/FEATURE_PARITY_MATRIX.md` và `/docs/CHANGELOG.md` sau mỗi nhóm thay đổi.
+
+## 3. Quy Tắc Git Và Commit Tuyệt Đối
+- Chỉ in đề xuất commit message tiếng Việt có dấu chuẩn Conventional Commits (`feat(scope): ...`, `fix(scope): ...`) trong đoạn chat.
+- Tuyệt đối KHÔNG chạy `git add`, `git commit`, `git push`, `git reset`, `git rebase`, `git checkout -b` hoặc bất kỳ lệnh Git ghi thay đổi nào.
+- Tuyệt đối KHÔNG in commit message dưới dạng câu lệnh shell để thực thi tự động. Người dùng tự quyết định khi nào commit.
+</crmapp-agent-rules>
+
 <laravel-boost-guidelines>
 === foundation rules ===
 

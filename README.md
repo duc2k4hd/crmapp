@@ -1,58 +1,44 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Quản Lý Khách Hàng & Bán Hàng Toàn Diện | CRM App
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Hệ thống CRM và Quản lý Bán hàng doanh nghiệp xây dựng trên nền tảng **Laravel 13**, **PHP 8.4**, **MySQL 9**, lấy **MISA AMIS CRM** làm tiêu chuẩn tham chiếu về phạm vi chức năng, quy trình nghiệp vụ, liên kết dữ liệu và trải nghiệm quản lý.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 1. Thông Tin Chính Thức
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Tên ứng dụng:** CRM App
+- **Tên website:** Quản Lý Khách Hàng & Bán Hàng Toàn Diện | CRM App
+- **Domain dự kiến:** `https://crmapp.id.vn`
+- **Ngôn ngữ:** Tiếng Việt (`vi`)
+- **Múi giờ nghiệp vụ:** `Asia/Ho_Chi_Minh` (DB timestamp lưu UTC, ngày nghiệp vụ dùng `DATE`)
+- **Tiền tệ mặc định:** VND (định dạng hiển thị `1.000.000 ₫`)
+- **Định dạng ngày / giờ:** `dd/MM/yyyy` | `HH:mm` | `dd/MM/yyyy HH:mm` (ngày đầu tuần: Thứ Hai)
+- **Giao diện mặc định:** Light Mode (Enterprise density cao, responsive Desktop/Tablet/Mobile & PWA)
+- **Kiến trúc:** Modular Monolith trên Laravel (Single-tenant, Private Auth, sẵn sàng mở rộng đa nhân sự)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 2. Công Nghệ Cốt Lõi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **Backend:** PHP 8.4.4, Laravel Framework 13.45.0, MySQL 9.1.0 (InnoDB), Queue (`database`), Scheduler
+- **Frontend:** Laravel Blade + Livewire + Alpine.js + Tailwind CSS v4 + Vite 8 (build output về `/public/assets/`)
+- **Testing & Chất lượng:** PHPUnit 12.5, Laravel Pint 1.32, Browser Testing (Playwright/Dusk)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## 3. Cấu Trúc Hệ Thống Tài Liệu Bắt Buộc
 
-## Agentic Development
+Mọi lập trình viên và AI Agent phải đọc tài liệu trước khi viết code:
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- `/AGENTS.md` — Quy tắc vận hành bắt buộc cho Agent.
+- `/docs/CONTEXT.md` — Bối cảnh tổng thể dự án, kiến trúc và quy ước.
+- `/docs/research/` — Tài liệu nghiên cứu MISA AMIS CRM và ma trận đối chiếu (`FEATURE_PARITY_MATRIX.md`).
+- `/docs/modules/` — 46 tài liệu context chi tiết cho từng phân hệ nghiệp vụ.
+- `/docs/DEVELOPMENT_PLAN.md` & `/docs/PROGRESS.md` — Kế hoạch 19 Phase và tiến độ thực tế.
 
-```bash
-composer require laravel/boost --dev
+---
 
-php artisan boost:install
-```
+## 4. Trạng Thái Hiện Tại
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- **Phase hiện tại:** Phase 0 — Research And Architecture (Hoàn tất phân tích và hệ thống tài liệu nền tảng).
+- **Phase tiếp theo:** Phase 1 — Foundation (Laravel Foundation, Auth, Application Shell, Shared Data Table, Assets, Settings, Audit).
