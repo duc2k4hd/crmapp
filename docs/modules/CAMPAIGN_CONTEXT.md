@@ -18,6 +18,6 @@
 16. **Công thức:** Xem [REPORT_FORMULAS.md](../REPORT_FORMULAS.md) mục 5 (`CPL`, `CPA`, `ROI`).
 17. **Module phụ thuộc:** `LEAD_POOL`, `LEAD`, `CUSTOMER`, `OPPORTUNITY`, `SALES_RECOGNITION`, `NOTIFICATION`, `REPORT`.
 18. **Edge cases:** Khách hàng từ chiến dịch A và chiến dịch B đều tương tác trước khi mua -> tuân thủ đúng `attribution_model`, không nhân đôi ROI.
-19. **Test cases:** `TC-MKT-01..05`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 12).
+19. **Test cases:** `MarketingCampaignTest` (`TC-MKT-01..05`).
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 12)`.
 21. **Các vấn đề đã biết:** Cần trang public xử lý link unsubscribe an toàn bằng token ký số.

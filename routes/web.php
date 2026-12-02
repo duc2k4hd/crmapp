@@ -21,6 +21,7 @@ use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\Inventory\DeliveryController;
 use App\Http\Controllers\Inventory\InventoryController;
 use App\Http\Controllers\Inventory\PurchaseRequestController;
+use App\Http\Controllers\Marketing\CampaignController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Pricing\PricePolicyController;
 use App\Http\Controllers\Pricing\ProductController;
@@ -211,6 +212,14 @@ Route::middleware(['auth', 'crm.active', 'crm.2fa'])->group(function (): void {
     Route::get('/warranties/{warranty}', [WarrantyController::class, 'show'])->name('warranties.show');
     Route::post('/warranties/{warranty}/claims', [WarrantyController::class, 'storeClaim'])->name('warranties.claims.store');
     Route::post('/warranty-claims/{claim}/complete', [WarrantyController::class, 'completeClaim'])->name('warranty-claims.complete');
+
+    // Marketing Campaigns & Attribution (Phase 12)
+    Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
+    Route::post('/campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
+    Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
+    Route::post('/campaigns/{campaign}/members', [CampaignController::class, 'addMember'])->name('campaigns.members.store');
+    Route::post('/campaign-members/{member}/unsubscribe', [CampaignController::class, 'unsubscribe'])->name('campaign-members.unsubscribe');
+    Route::post('/campaigns/{campaign}/attribute-order', [CampaignController::class, 'attributeOrder'])->name('campaigns.attribute-order');
 
     // Quản trị & Hệ thống
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

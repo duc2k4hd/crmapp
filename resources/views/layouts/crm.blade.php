@@ -60,6 +60,7 @@
                 ['label' => 'Thẻ Chăm Sóc & Tư Vấn', 'route' => 'care-cards.index', 'icon' => 'users', 'active' => request()->routeIs('care-cards.*')],
                 ['label' => 'Hỗ Trợ / Ticket', 'route' => 'support-tickets.index', 'icon' => 'bell', 'active' => request()->routeIs('support-tickets.*')],
                 ['label' => 'Bảo Hành & Serial', 'route' => 'warranties.index', 'icon' => 'shield-check', 'active' => request()->routeIs('warranties.*')],
+                ['label' => 'Chiến Dịch Marketing', 'route' => 'campaigns.index', 'icon' => 'briefcase', 'active' => request()->routeIs('campaigns.*')],
             ],
         ],
         [

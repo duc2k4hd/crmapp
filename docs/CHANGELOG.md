@@ -1,5 +1,12 @@
 # Lịch Sử Thay Đổi (`CHANGELOG.md`)
 
+## [0.13.0-phase12] - 02/12/2026
+### Đã hoàn thành (Phase 12 — Marketing Campaigns & Attribution)
+- Tạo migration `2026_12_02_000012_create_marketing_campaign_tables.php` (`campaigns`, `campaign_members`, `campaign_attributions`) và 3 Models tương ứng.
+- Triển khai `CampaignService` (quản lý thành viên, ghi nhận opt-out/unsubscribe, phân bổ doanh số đơn hàng có `lockForUpdate()` chặn tổng tỷ trọng > 100% chống đếm trùng ROI, và tính CPL/CPA/ROI chuẩn bằng `bcmath`).
+- Xây dựng giao diện `/campaigns`, `/campaigns/{campaign}` và tích hợp vào Sidebar.
+- Pass 53/53 PHPUnit tests (581 assertions), Laravel Pint và Vite build.
+
 ## [0.12.0-phase11] - 02/12/2026
 ### Đã hoàn thành (Phase 11 — Customer Care: Chăm sóc, Tư vấn, Ticket SLA & Bảo hành)
 - Tạo migration `2026_12_02_000011_create_customer_care_tables.php` (6 bảng: `care_cards`, `consultation_cards`, `support_tickets`, `ticket_messages`, `warranties`, `warranty_claims`) và 6 Models tương ứng.
