@@ -64,18 +64,18 @@ class RoleManagementController extends Controller
         Role::flushPermissionCache($role->id);
 
         $this->auditLogger->log(
-            'admin.role.created',
-            $role,
-            null,
-            [
+            action: 'admin.role.created',
+            entity: $role,
+            oldValues: null,
+            newValues: [
                 'code' => $role->code,
                 'data_scope' => $role->data_scope,
                 'can_export_data' => $role->can_export_data,
                 'mask_contact_info' => $role->mask_contact_info,
                 'permissions_count' => count($validated['permission_ids'] ?? []),
             ],
-            $request->user(),
-            $request
+            actor: $request->user(),
+            request: $request,
         );
 
         return back()->with('status', "Đã tạo vai trò mới: {$role->name}.");
@@ -115,17 +115,17 @@ class RoleManagementController extends Controller
         Role::flushPermissionCache($role->id);
 
         $this->auditLogger->log(
-            'admin.role.updated',
-            $role,
-            $old,
-            [
+            action: 'admin.role.updated',
+            entity: $role,
+            oldValues: $old,
+            newValues: [
                 'data_scope' => $role->data_scope,
                 'can_export_data' => $role->can_export_data,
                 'mask_contact_info' => $role->mask_contact_info,
                 'permissions_count' => count($validated['permission_ids'] ?? []),
             ],
-            $request->user(),
-            $request
+            actor: $request->user(),
+            request: $request,
         );
 
         return back()->with('status', "Đã cập nhật ma trận phân quyền cho vai trò {$role->name} (có hiệu lực ngay lập tức).");

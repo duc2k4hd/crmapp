@@ -53,7 +53,14 @@ class UserManagementController extends Controller
             'is_active' => true,
         ]);
 
-        $this->auditLogger->log('admin.department.created', $dept, null, $dept->toArray(), $request->user(), $request);
+        $this->auditLogger->log(
+            action: 'admin.department.created',
+            entity: $dept,
+            oldValues: null,
+            newValues: $dept->toArray(),
+            actor: $request->user(),
+            request: $request,
+        );
 
         return back()->with('status', 'Đã tạo phòng ban mới: '.$dept->name);
     }
@@ -104,12 +111,12 @@ class UserManagementController extends Controller
         );
 
         $this->auditLogger->log(
-            'admin.user.created',
-            $newUser,
-            null,
-            ['code' => $newUser->code, 'email' => $newUser->email, 'role_code' => $role->code, 'department_id' => $newUser->department_id],
-            $request->user(),
-            $request
+            action: 'admin.user.created',
+            entity: $newUser,
+            oldValues: null,
+            newValues: ['code' => $newUser->code, 'email' => $newUser->email, 'role_code' => $role->code, 'department_id' => $newUser->department_id],
+            actor: $request->user(),
+            request: $request,
         );
 
         return back()->with('status', "Đã tạo tài khoản nhân sự {$newUser->name} ({$newUser->code}) với vai trò {$role->name}.");
@@ -144,12 +151,12 @@ class UserManagementController extends Controller
         ])->save();
 
         $this->auditLogger->log(
-            'admin.user.updated',
-            $user,
-            $old,
-            ['role_id' => $newRole->id, 'role_code' => $newRole->code, 'department_id' => $user->department_id],
-            $request->user(),
-            $request
+            action: 'admin.user.updated',
+            entity: $user,
+            oldValues: $old,
+            newValues: ['role_id' => $newRole->id, 'role_code' => $newRole->code, 'department_id' => $user->department_id],
+            actor: $request->user(),
+            request: $request,
         );
 
         return back()->with('status', "Đã cập nhật phòng ban & vai trò cho {$user->name}.");
@@ -182,12 +189,12 @@ class UserManagementController extends Controller
         }
 
         $this->auditLogger->log(
-            $nextState ? 'admin.user.unlocked' : 'admin.user.locked',
-            $user,
-            ['is_active' => ! $nextState],
-            ['is_active' => $nextState, 'locked_reason' => $user->locked_reason],
-            $actor,
-            $request
+            action: $nextState ? 'admin.user.unlocked' : 'admin.user.locked',
+            entity: $user,
+            oldValues: ['is_active' => ! $nextState],
+            newValues: ['is_active' => $nextState, 'locked_reason' => $user->locked_reason],
+            actor: $actor,
+            request: $request,
         );
 
         return back()->with('status', $nextState
@@ -209,12 +216,12 @@ class UserManagementController extends Controller
         DB::table('sessions')->where('user_id', $user->id)->delete();
 
         $this->auditLogger->log(
-            'admin.user.password_reset',
-            $user,
-            null,
-            ['must_change_password' => true, 'sessions_revoked' => true],
-            $request->user(),
-            $request
+            action: 'admin.user.password_reset',
+            entity: $user,
+            oldValues: null,
+            newValues: ['must_change_password' => true, 'sessions_revoked' => true],
+            actor: $request->user(),
+            request: $request,
         );
 
         return back()->with('status', "Đã đặt lại mật khẩu cho {$user->name}, thu hồi phiên cũ và yêu cầu đổi mật khẩu khi đăng nhập lại.");
