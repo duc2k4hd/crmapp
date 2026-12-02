@@ -19,6 +19,7 @@ class SettingsController extends Controller
      */
     private const GROUPS = [
         'company' => 'Thông Tin Doanh Nghiệp',
+        'branding' => 'Nhận Diện & Thương Hiệu',
         'sales' => 'Bán Hàng & Tài Chính',
         'crm' => 'Quy Trình CRM',
         'sequences' => 'Quy Tắc Sinh Mã',
@@ -111,6 +112,7 @@ class SettingsController extends Controller
                 'website' => ['nullable', 'url', 'max:200'],
                 'representative' => ['nullable', 'string', 'max:120'],
             ]),
+            'branding' => $this->validateAndStoreBrandingSettings($request),
             'sales' => $this->validateSalesSettings($request),
             'crm' => $request->validate([
                 'business_timezone' => ['required', 'string', 'timezone:all'],
@@ -155,6 +157,61 @@ class SettingsController extends Controller
         );
 
         return back()->with('status', "Đã cập nhật quy tắc sinh mã {$sequence->scope_key}.");
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateAndStoreBrandingSettings(Request $request): array
+    {
+        $validated = $request->validate([
+            'app_name' => ['required', 'string', 'max:80'],
+            'site_title' => ['required', 'string', 'max:160'],
+            'login_subtitle' => ['nullable', 'string', 'max:160'],
+            'primary_color' => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'print_footer_note' => ['nullable', 'string', 'max:300'],
+            'system_announcement' => ['nullable', 'string', 'max:300'],
+            'favicon_file' => ['nullable', 'file', 'mimes:png,ico,svg,webp,jpg,jpeg', 'max:2048'],
+            'logo_file' => ['nullable', 'file', 'mimes:png,svg,webp,jpg,jpeg', 'max:2048'],
+            'remove_logo' => ['nullable', 'boolean'],
+        ]);
+
+        $current = $this->settingsService->getGroup('branding');
+        $brandingDir = public_path('assets/branding');
+        if (! is_dir($brandingDir)) {
+            mkdir($brandingDir, 0755, true);
+        }
+
+        $faviconPath = (string) ($current['favicon_path'] ?? 'assets/branding/favicon.png');
+        if ($request->hasFile('favicon_file')) {
+            $file = $request->file('favicon_file');
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
+            $filename = 'favicon-'.time().'.'.$ext;
+            $file->move($brandingDir, $filename);
+            $faviconPath = 'assets/branding/'.$filename;
+        }
+
+        $logoPath = (string) ($current['logo_path'] ?? '');
+        if ($request->boolean('remove_logo')) {
+            $logoPath = '';
+        } elseif ($request->hasFile('logo_file')) {
+            $file = $request->file('logo_file');
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
+            $filename = 'logo-'.time().'.'.$ext;
+            $file->move($brandingDir, $filename);
+            $logoPath = 'assets/branding/'.$filename;
+        }
+
+        return [
+            'app_name' => trim($validated['app_name']),
+            'site_title' => trim($validated['site_title']),
+            'login_subtitle' => trim((string) ($validated['login_subtitle'] ?? '')),
+            'primary_color' => strtoupper($validated['primary_color']),
+            'print_footer_note' => trim((string) ($validated['print_footer_note'] ?? '')),
+            'system_announcement' => trim((string) ($validated['system_announcement'] ?? '')),
+            'favicon_path' => $faviconPath,
+            'logo_path' => $logoPath,
+        ];
     }
 
     /**

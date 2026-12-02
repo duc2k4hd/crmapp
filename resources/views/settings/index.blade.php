@@ -68,7 +68,7 @@
                     </table>
                 </div>
             @else
-                <form method="POST" action="{{ route('settings.update', ['group' => $activeGroup]) }}" class="space-y-3.5 max-w-2xl">
+                <form method="POST" action="{{ route('settings.update', ['group' => $activeGroup]) }}" enctype="multipart/form-data" class="space-y-3.5 max-w-2xl">
                     @csrf
                     @method('PUT')
 
@@ -106,6 +106,71 @@
                         <div>
                             <label class="block text-[12.5px] font-medium mb-1">Địa chỉ</label>
                             <input type="text" name="address" value="{{ old('address', $values['address'] ?? '') }}" class="w-full h-8 px-2.5 border border-[#E2E8F0] rounded text-[13px]">
+                        </div>
+                    @elseif ($activeGroup === 'branding')
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="p-3 rounded border border-[#E2E8F0] bg-[#F8FAFC] space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <label class="text-[12.5px] font-semibold text-[#0F172A]">Biểu Tượng Trình Duyệt (Favicon)</label>
+                                    @if (!empty($values['favicon_path'] ?? 'assets/branding/favicon.png') && file_exists(public_path($values['favicon_path'] ?? 'assets/branding/favicon.png')))
+                                        <img src="{{ asset($values['favicon_path'] ?? 'assets/branding/favicon.png') }}" alt="Favicon hiện tại" class="w-7 h-7 rounded border border-[#E2E8F0] bg-white object-contain p-0.5">
+                                    @endif
+                                </div>
+                                <input type="file" name="favicon_file" accept=".png,.ico,.svg,.webp,.jpg,.jpeg" class="block w-full text-[12px] text-[#475569] file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[12px] file:font-medium file:bg-[#2563EB]/10 file:text-[#2563EB] hover:file:bg-[#2563EB]/20">
+                                <p class="text-[11.5px] text-[#64748B]">Hỗ trợ PNG, ICO, SVG, WEBP (tối đa 2MB). Nên dùng ảnh vuông 64×64 hoặc 192×192.</p>
+                            </div>
+
+                            <div class="p-3 rounded border border-[#E2E8F0] bg-[#F8FAFC] space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <label class="text-[12.5px] font-semibold text-[#0F172A]">Logo Thương Hiệu (Sidebar &amp; Đăng Nhập)</label>
+                                    @if (!empty($values['logo_path'] ?? '') && file_exists(public_path($values['logo_path'])))
+                                        <img src="{{ asset($values['logo_path']) }}" alt="Logo hiện tại" class="h-7 max-w-[96px] rounded border border-[#E2E8F0] bg-white object-contain p-0.5">
+                                    @else
+                                        <span class="text-[11px] px-1.5 py-0.5 rounded bg-white border border-[#E2E8F0] text-[#64748B]">Đang dùng biểu tượng CR</span>
+                                    @endif
+                                </div>
+                                <input type="file" name="logo_file" accept=".png,.svg,.webp,.jpg,.jpeg" class="block w-full text-[12px] text-[#475569] file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[12px] file:font-medium file:bg-[#2563EB]/10 file:text-[#2563EB] hover:file:bg-[#2563EB]/20">
+                                @if (!empty($values['logo_path'] ?? ''))
+                                    <label class="inline-flex items-center gap-1.5 text-[12px] text-[#DC2626]">
+                                        <input type="checkbox" name="remove_logo" value="1" class="rounded border-[#CBD5E1]">
+                                        <span>Xóa logo ảnh (quay về biểu tượng chữ mặc định)</span>
+                                    </label>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[12.5px] font-medium mb-1">Tên ứng dụng hiển thị *</label>
+                                <input type="text" name="app_name" value="{{ old('app_name', $values['app_name'] ?? config('crm.name')) }}" required class="w-full h-8 px-2.5 border border-[#E2E8F0] rounded text-[13px]">
+                            </div>
+                            <div>
+                                <label class="block text-[12.5px] font-medium mb-1">Màu chủ đạo thương hiệu *</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="color" name="primary_color" value="{{ old('primary_color', $values['primary_color'] ?? '#2563EB') }}" class="h-8 w-12 p-0.5 border border-[#E2E8F0] rounded bg-white cursor-pointer">
+                                    <span class="text-[12px] text-[#64748B]">Áp dụng cho thanh trạng thái trình duyệt &amp; PWA</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[12.5px] font-medium mb-1">Tiêu đề trình duyệt mặc định *</label>
+                            <input type="text" name="site_title" value="{{ old('site_title', $values['site_title'] ?? config('crm.website_title')) }}" required class="w-full h-8 px-2.5 border border-[#E2E8F0] rounded text-[13px]">
+                        </div>
+
+                        <div>
+                            <label class="block text-[12.5px] font-medium mb-1">Khẩu hiệu trang đăng nhập</label>
+                            <input type="text" name="login_subtitle" value="{{ old('login_subtitle', $values['login_subtitle'] ?? 'Hệ thống Quản lý Khách hàng & Bán hàng') }}" class="w-full h-8 px-2.5 border border-[#E2E8F0] rounded text-[13px]">
+                        </div>
+
+                        <div>
+                            <label class="block text-[12.5px] font-medium mb-1">Thông báo toàn hệ thống (hiển thị banner trên đầu mọi trang cho đội nhóm)</label>
+                            <input type="text" name="system_announcement" value="{{ old('system_announcement', $values['system_announcement'] ?? '') }}" placeholder="Ví dụ: Lịch chốt doanh số tháng vào 17:00 ngày 30..." class="w-full h-8 px-2.5 border border-[#E2E8F0] rounded text-[13px]">
+                        </div>
+
+                        <div>
+                            <label class="block text-[12.5px] font-medium mb-1">Ghi chú chân trang mẫu in Báo giá / Đơn hàng</label>
+                            <input type="text" name="print_footer_note" value="{{ old('print_footer_note', $values['print_footer_note'] ?? '') }}" placeholder="Ví dụ: Cảm ơn Quý khách đã tin tưởng hợp tác!" class="w-full h-8 px-2.5 border border-[#E2E8F0] rounded text-[13px]">
                         </div>
                     @elseif ($activeGroup === 'sales')
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">

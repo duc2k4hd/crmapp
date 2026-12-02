@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/png" href="{{ asset('assets/branding/favicon.png') }}">
     <title>403 — Không Có Quyền Truy Cập | CRM App</title>
     @vite(['resources/css/app.css'], 'assets/build')
 </head>

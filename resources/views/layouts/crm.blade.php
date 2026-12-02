@@ -10,6 +10,14 @@
     $sidebarCollapsedDefault = (bool) ($userSetting?->sidebar_collapsed ?? false);
     $unreadNotifications = $user ? $user->unreadNotifications()->count() : 0;
 
+    $branding = app(\App\Domains\System\Services\AppSettingsService::class)->getGroup('branding');
+    $appName = ($branding['app_name'] ?? '') !== '' ? $branding['app_name'] : config('crm.name');
+    $siteTitle = ($branding['site_title'] ?? '') !== '' ? $branding['site_title'] : config('crm.website_title');
+    $faviconPath = ($branding['favicon_path'] ?? '') !== '' ? $branding['favicon_path'] : 'assets/branding/favicon.png';
+    $logoPath = (string) ($branding['logo_path'] ?? '');
+    $primaryColor = ($branding['primary_color'] ?? '') !== '' ? $branding['primary_color'] : '#2563EB';
+    $systemAnnouncement = trim((string) ($branding['system_announcement'] ?? ''));
+
     $rawNavGroups = [
         [
             'label' => 'Bàn Làm Việc',
@@ -112,8 +120,10 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#2563EB">
-    <title>{{ $pageTitle ?? config('crm.website_title') }}</title>
+    <link rel="icon" type="image/png" href="{{ asset($faviconPath) }}">
+    <link rel="apple-touch-icon" href="{{ asset($faviconPath) }}">
+    <meta name="theme-color" content="{{ $primaryColor }}">
+    <title>{{ $pageTitle ?? $siteTitle }}</title>
     @livewireStyles
     @vite(['resources/css/app.css', 'resources/js/app.js'], 'assets/build')
 </head>
@@ -160,11 +170,15 @@
             :class="sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-3 gap-2'"
         >
             <a x-show="!sidebarCollapsed" href="{{ route('dashboard') }}" class="flex items-center gap-2 min-w-0">
-                <div class="w-7 h-7 rounded bg-[#2563EB] text-white flex items-center justify-center font-semibold text-xs shrink-0">
-                    CR
-                </div>
+                @if ($logoPath !== '' && file_exists(public_path($logoPath)))
+                    <img src="{{ asset($logoPath) }}" alt="{{ $appName }}" class="w-7 h-7 rounded object-contain shrink-0">
+                @else
+                    <div class="w-7 h-7 rounded text-white flex items-center justify-center font-semibold text-xs shrink-0" style="background-color: {{ $primaryColor }}">
+                        {{ mb_strtoupper(mb_substr($appName, 0, 2)) }}
+                    </div>
+                @endif
                 <span class="font-semibold text-[14px] text-[#0F172A] truncate">
-                    {{ config('crm.name') }}
+                    {{ $appName }}
                 </span>
             </a>
             <button
@@ -320,6 +334,12 @@
 
         {{-- Main Content --}}
         <main class="flex-1 md:overflow-y-auto crm-no-scrollbar p-3 sm:p-4 max-w-full">
+            @if ($systemAnnouncement !== '')
+                <div class="mb-3 px-3 py-2 text-[12.5px] rounded border border-[#2563EB]/30 bg-[#2563EB]/10 text-[#1E40AF] font-medium">
+                    📢 {{ $systemAnnouncement }}
+                </div>
+            @endif
+
             @if (session('status'))
                 <div class="mb-3 px-3 py-2 text-[13px] rounded border border-[#16A34A]/30 bg-[#16A34A]/10 text-[#16A34A]">
                     {{ session('status') }}
