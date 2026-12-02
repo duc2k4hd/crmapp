@@ -74,6 +74,7 @@
             'label' => 'Quản Trị Hệ Thống',
             'items' => [
                 ['label' => 'Quy Trình Bán Hàng', 'route' => 'pipelines.index', 'icon' => 'briefcase', 'active' => request()->routeIs('pipelines.*')],
+                ['label' => 'Tự Động Hóa & Tùy Biến', 'route' => 'automation.index', 'icon' => 'settings', 'active' => request()->routeIs('automation.*')],
                 ['label' => 'Nhật Ký Hệ Thống', 'route' => 'audit-logs.index', 'icon' => 'history', 'active' => request()->routeIs('audit-logs.*')],
                 ['label' => 'Bảo Mật & 2FA', 'route' => 'security.index', 'icon' => 'shield-check', 'active' => request()->routeIs('security.*')],
                 ['label' => 'Cài Đặt Hệ Thống', 'route' => 'settings.index', 'icon' => 'settings', 'active' => request()->routeIs('settings.*')],

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AutomationController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -227,6 +228,12 @@ Route::middleware(['auth', 'crm.active', 'crm.2fa'])->group(function (): void {
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/targets', [SalesTargetController::class, 'index'])->name('targets.index');
     Route::post('/targets', [SalesTargetController::class, 'store'])->name('targets.store');
+
+    // Automation, Multi-step Approval & Custom Fields (Phase 14)
+    Route::get('/automation', [AutomationController::class, 'index'])->name('automation.index');
+    Route::post('/automation/workflows', [AutomationController::class, 'storeWorkflowRule'])->name('automation.workflows.store');
+    Route::post('/automation/approvals', [AutomationController::class, 'storeApprovalWorkflow'])->name('automation.approvals.store');
+    Route::post('/automation/custom-fields', [AutomationController::class, 'storeCustomField'])->name('automation.custom-fields.store');
 
     // Quản trị & Hệ thống
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

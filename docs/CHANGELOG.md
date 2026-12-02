@@ -1,5 +1,12 @@
 # Lịch Sử Thay Đổi (`CHANGELOG.md`)
 
+## [0.15.0-phase14] - 02/12/2026
+### Đã hoàn thành (Phase 14 — Automation, Workflow Engine, Approval đa cấp & Custom Fields)
+- Tạo migration `2026_12_02_000014_create_automation_and_customization_tables.php` (6 bảng: `workflow_rules`, `workflow_execution_logs`, `approval_workflows`, `approval_requests`, `custom_fields`, `custom_field_values`) và 6 Models tương ứng.
+- Triển khai `WorkflowEngineService` (đánh giá điều kiện bằng whitelist toán tử an toàn, không dùng `eval`, chống vòng lặp qua `idempotency_key` unique), `ApprovalEngineService` (duyệt đa cấp tuần tự có lịch sử từng bước) và `CustomFieldService` (chặn ghi đè trường tài chính lõi, validate kiểu dữ liệu).
+- Xây dựng giao diện quản trị `/automation` và thêm vào Sidebar.
+- Pass 55/55 PHPUnit tests (617 assertions), Laravel Pint và Vite build.
+
 ## [0.14.0-phase13] - 02/12/2026
 ### Đã hoàn thành (Phase 13 — Targets, Business Reports & Executive Dashboard)
 - Tạo migration `2026_12_02_000013_create_sales_targets_table.php` và Model `SalesTarget`.
