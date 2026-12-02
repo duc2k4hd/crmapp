@@ -1,5 +1,13 @@
 # Lịch Sử Thay Đổi (`CHANGELOG.md`)
 
+## [0.11.0-phase10] - 02/12/2026
+### Đã hoàn thành (Phase 10 — Sales Return & Nghiệm thu E2E 8 bước)
+- Tạo migration `2026_12_02_000010_create_sales_return_tables.php` (`sales_returns`, `sales_return_lines`, `sales_return_receipts`) và 3 Models tương ứng.
+- Triển khai `SalesReturnService` theo quy trình 4 bước tách bạch: (1) Đề nghị tính theo giá/chiết khấu/thuế lịch sử đơn gốc, (2) Phê duyệt, (3) Nhận & kiểm hàng phân kho (`KHO-CHINH` hàng đạt chuẩn vs `KHO-CACHLY` hàng lỗi), (4) Chốt tài chính (tự động ghi giảm doanh số qua `SalesRecognitionService::reversePartial()`, bù trừ giảm công nợ qua `ReceivableService::adjust()` và cập nhật `orders.return_status`).
+- Xây dựng giao diện `/sales-returns`, `/orders/{order}/return`, tích hợp vào Chi tiết Đơn hàng và Sidebar.
+- Hoàn thành và Pass **Kịch bản nghiệm thu E2E 8 bước bắt buộc** (`EndToEndCrmAcceptanceTest`) khớp 100% từng đồng trên sổ cái tồn kho, doanh số, thực thu, công nợ và Customer 360.
+- Pass 49/49 PHPUnit tests (526 assertions), Laravel Pint và Vite build.
+
 ## [0.10.0-phase9] - 02/12/2026
 ### Đã hoàn thành (Phase 9 — Invoice, Payment Allocation & Receivable)
 - Tạo migration `2026_12_02_000009_create_finance_tables.php` (6 bảng: `invoices`, `invoice_order_allocations`, `receivables` với unique `(source_type, source_id)`, `receivable_adjustments`, `payments`, `payment_allocations`) và 6 Models tương ứng.

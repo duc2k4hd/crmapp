@@ -31,6 +31,7 @@ use App\Http\Controllers\Sales\QuotationController;
 use App\Http\Controllers\Sales\QuotationConversionController;
 use App\Http\Controllers\Sales\SalesPipelineController;
 use App\Http\Controllers\Sales\SalesRecognitionController;
+use App\Http\Controllers\Sales\SalesReturnController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
 
@@ -179,6 +180,15 @@ Route::middleware(['auth', 'crm.active', 'crm.2fa'])->group(function (): void {
 
     Route::get('/receivables', [ReceivableController::class, 'index'])->name('receivables.index');
     Route::post('/receivables/{receivable}/adjust', [ReceivableController::class, 'adjust'])->name('receivables.adjust');
+
+    // Sales Returns (Phase 10)
+    Route::get('/sales-returns', [SalesReturnController::class, 'index'])->name('sales-returns.index');
+    Route::get('/orders/{order}/return', [SalesReturnController::class, 'createFromOrder'])->name('orders.return.create');
+    Route::post('/orders/{order}/return', [SalesReturnController::class, 'storeFromOrder'])->name('orders.return.store');
+    Route::get('/sales-returns/{salesReturn}', [SalesReturnController::class, 'show'])->name('sales-returns.show');
+    Route::post('/sales-returns/{salesReturn}/approve', [SalesReturnController::class, 'approve'])->name('sales-returns.approve');
+    Route::post('/sales-returns/{salesReturn}/receive', [SalesReturnController::class, 'receive'])->name('sales-returns.receive');
+    Route::post('/sales-returns/{salesReturn}/finalize', [SalesReturnController::class, 'finalize'])->name('sales-returns.finalize');
 
     // Quản trị & Hệ thống
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

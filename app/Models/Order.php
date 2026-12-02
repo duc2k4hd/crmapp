@@ -134,6 +134,11 @@ class Order extends Model
         return $this->hasMany(PurchaseRequest::class)->orderByDesc('id');
     }
 
+    public function salesReturns(): HasMany
+    {
+        return $this->hasMany(SalesReturn::class)->orderByDesc('id');
+    }
+
     public function isEditable(): bool
     {
         return $this->order_status === 'draft'

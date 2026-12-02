@@ -51,6 +51,7 @@
                 ['label' => 'Hóa Đơn', 'route' => 'invoices.index', 'icon' => 'file-text', 'active' => request()->routeIs('invoices.*')],
                 ['label' => 'Thanh Toán', 'route' => 'payments.index', 'icon' => 'check', 'active' => request()->routeIs('payments.*')],
                 ['label' => 'Công Nợ & Tuổi Nợ', 'route' => 'receivables.index', 'icon' => 'history', 'active' => request()->routeIs('receivables.*')],
+                ['label' => 'Trả Lại Hàng Bán', 'route' => 'sales-returns.index', 'icon' => 'history', 'active' => request()->routeIs('sales-returns.*')],
             ],
         ],
         [

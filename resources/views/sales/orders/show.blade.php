@@ -232,6 +232,11 @@
                     <a href="{{ route('orders.deliveries.create', $order) }}" class="h-8 px-3 rounded bg-[#2563EB] text-white text-[12.5px] font-medium inline-flex items-center">
                         + Tạo Phiếu Giao Hàng
                     </a>
+                    @if ($order->delivery_status !== 'not_delivered')
+                        <a href="{{ route('orders.return.create', $order) }}" class="h-8 px-3 rounded border border-[#DC2626] text-[#DC2626] hover:bg-[#DC2626]/10 text-[12.5px] font-medium inline-flex items-center">
+                            + Trả Lại Hàng Bán
+                        </a>
+                    @endif
                     @if ($warehouses->isNotEmpty())
                         <form method="POST" action="{{ route('orders.purchase-requests.store', $order) }}">
                             @csrf

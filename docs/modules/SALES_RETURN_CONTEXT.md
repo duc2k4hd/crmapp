@@ -18,6 +18,6 @@
 16. **Công thức:** Xem [FINANCIAL_RULES.md](../FINANCIAL_RULES.md) mục 4 và Kịch bản E2E Bước 6 (trả 2/10 SP: `1.800.000đ` trước thuế + `180.000đ` VAT = `1.980.000đ`).
 17. **Module phụ thuộc:** `ORDER`, `DELIVERY`, `INVENTORY`, `SALES_RECOGNITION`, `RECEIVABLE`, `PAYMENT`, `INVOICE`, `APPROVAL`.
 18. **Edge cases:** Trả 2 lần từ 1 dòng đơn hàng có chiết khấu toàn đơn lẻ; trả hàng sau khi khách đã thanh toán 100% đơn hàng; hàng trả bị lỗi phải vào kho cách ly.
-19. **Test cases:** `TC-RET-01..10`, `TC-E2E` Bước 6–8.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 10).
+19. **Test cases:** `EndToEndCrmAcceptanceTest` (`TC-RET-01..10`, `TC-E2E` Bước 1–8).
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 10)`.
 21. **Các vấn đề đã biết:** Chưa có.
