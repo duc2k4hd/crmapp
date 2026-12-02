@@ -2,7 +2,7 @@
 
 - **Cập nhật lần cuối:** 02/12/2026
 - **Phase đang thực hiện:** Phase 15–19 — Import/Export an toàn, Webhook HMAC, Extended CRM, PWA & Production Readiness (`Đã hoàn tất toàn bộ 19 Phase`)
-- **Trạng thái hệ thống:** Sẵn sàng nghiệm thu và triển khai Production cho `https://crmapp.id.vn` (`56/56 PHPUnit tests pass · 640 assertions · 0 failed`).
+- **Trạng thái hệ thống:** Sẵn sàng nghiệm thu và triển khai Production cho `https://crmapp.id.vn` (`58/58 PHPUnit tests pass · 692 assertions · 0 failed` — đã kiểm chứng smoke test 100% 46 màn hình chính).
 
 ---
 

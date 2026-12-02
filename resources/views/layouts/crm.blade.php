@@ -338,14 +338,15 @@
 
 {{-- Mobile Quick Create / More Bottom Sheet --}}
 <div x-show="quickCreateOpen || mobileMoreOpen" x-cloak class="md:hidden fixed inset-0 z-50 bg-[#0F172A]/40 flex items-end">
-    <div @click.outside="quickCreateOpen = false; mobileMoreOpen = false" class="w-full bg-white rounded-t-lg border-t border-[#E2E8F0] p-4 space-y-3">
-        <div class="flex items-center justify-between">
+    <div @click.outside="quickCreateOpen = false; mobileMoreOpen = false" class="w-full max-h-[80vh] overflow-y-auto bg-white rounded-t-lg border-t border-[#E2E8F0] p-4 space-y-3">
+        <div class="flex items-center justify-between sticky top-0 bg-white pb-1">
             <span class="font-semibold text-[14px]" x-text="quickCreateOpen ? 'Thao Tác Nhanh' : 'Danh Mục Hệ Thống'"></span>
             <button type="button" @click="quickCreateOpen = false; mobileMoreOpen = false" class="p-2 text-[#64748B]">
                 <x-crm.icon name="x" class="w-4 h-4" />
             </button>
         </div>
-        <div class="grid grid-cols-2 gap-2 text-[13px]">
+
+        <div x-show="quickCreateOpen" class="grid grid-cols-2 gap-2 text-[13px]">
             <a href="{{ route('leads.create') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
                 <x-crm.icon name="plus" class="w-4 h-4 text-[#2563EB]" />
                 <span>+ Tiềm Năng</span>
@@ -354,22 +355,40 @@
                 <x-crm.icon name="plus" class="w-4 h-4 text-[#2563EB]" />
                 <span>+ Khách Hàng</span>
             </a>
-            <a href="{{ route('contacts.create') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
+            <a href="{{ route('opportunities.create') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
                 <x-crm.icon name="plus" class="w-4 h-4 text-[#2563EB]" />
-                <span>+ Liên Hệ</span>
+                <span>+ Cơ Hội</span>
             </a>
-            <a href="{{ route('lead-pools.index') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
-                <x-crm.icon name="users" class="w-4 h-4 text-[#2563EB]" />
-                <span>Ao Cơ Hội</span>
+            <a href="{{ route('quotations.create') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
+                <x-crm.icon name="plus" class="w-4 h-4 text-[#2563EB]" />
+                <span>+ Báo Giá</span>
             </a>
-            <a href="{{ route('audit-logs.index') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
-                <x-crm.icon name="history" class="w-4 h-4 text-[#64748B]" />
-                <span>Nhật Ký</span>
+            <a href="{{ route('orders.create') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
+                <x-crm.icon name="plus" class="w-4 h-4 text-[#2563EB]" />
+                <span>+ Đơn Hàng</span>
             </a>
-            <a href="{{ route('settings.index') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
-                <x-crm.icon name="settings" class="w-4 h-4 text-[#64748B]" />
-                <span>Cài Đặt</span>
+            <a href="{{ route('support-tickets.index') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
+                <x-crm.icon name="bell" class="w-4 h-4 text-[#2563EB]" />
+                <span>+ Ticket Hỗ Trợ</span>
             </a>
+        </div>
+
+        <div x-show="mobileMoreOpen" class="space-y-3 text-[13px]">
+            @foreach ($navGroups as $group)
+                <div>
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1.5">{{ $group['label'] }}</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        @foreach ($group['items'] as $item)
+                            @if (isset($item['route']))
+                                <a href="{{ route($item['route']) }}" class="p-2 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2 truncate {{ ($item['active'] ?? false) ? 'border-[#2563EB] bg-[#2563EB]/5 text-[#2563EB] font-medium' : 'text-[#0F172A]' }}">
+                                    <x-crm.icon :name="$item['icon']" class="w-3.5 h-3.5 shrink-0" />
+                                    <span class="truncate">{{ $item['label'] }}</span>
+                                </a>
+                            @endif
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
         </div>
     </div>
 </div>
@@ -426,5 +445,12 @@
 </div>
 
 @livewireScripts
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+    }
+</script>
 </body>
 </html>

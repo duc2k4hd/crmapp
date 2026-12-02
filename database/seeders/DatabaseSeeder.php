@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             CrmCoreSeeder::class,
             SalesPipelineSeeder::class,
             ProductPricingSeeder::class,
+            InventorySeeder::class,
         ]);
     }
 }

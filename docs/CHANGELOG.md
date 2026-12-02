@@ -1,5 +1,12 @@
 # Lịch Sử Thay Đổi (`CHANGELOG.md`)
 
+## [1.0.1-polish] - 02/12/2026
+### Hoàn thiện hậu kiểm & nâng cấp trải nghiệm toàn hệ thống
+- Bổ sung `InventorySeeder` vào `DatabaseSeeder` để quá trình khởi tạo mới (`migrate --seed`) tự động tạo sẵn `KHO-CHINH` và `KHO-CACHLY`.
+- Mở rộng `GlobalSearchService` (`Ctrl+K`) hỗ trợ tìm kiếm trực tiếp `SupportTicket`, `Warranty` (theo mã phiếu & số Serial), `Campaign`, đồng thời bổ sung đầy đủ 34 lối tắt phân hệ từ Phase 1 đến Phase 19.
+- Tách bạch và hoàn thiện giao diện di động (`Mobile Quick Create` + `Mobile Full Navigation Drawer`) và đăng ký Service Worker `/sw.js` trong layout chính.
+- Bổ sung `AllRoutesSmokeTest` kiểm chứng 100% 46 màn hình GET chính + `/health` + Global Search đều render `200 OK` sau khi seed đầy đủ; nâng tổng bộ kiểm thử lên **58/58 PHPUnit tests (692 assertions, 0 failed)**.
+
 ## [1.0.0-release] - 02/12/2026
 ### Đã hoàn thành (Phase 15–19 — Import/Export, Webhook HMAC, Extended CRM, PWA & Production Readiness)
 - Tạo migration `2026_12_02_000015_create_integration_and_extended_crm_tables.php` (`webhook_endpoints`, `webhook_deliveries`, `import_batches`, `sales_projects`, `partners`) và 5 Models tương ứng.
