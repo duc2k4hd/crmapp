@@ -24,6 +24,7 @@ use App\Http\Controllers\Sales\PublicQuotationShareController;
 use App\Http\Controllers\Sales\QuotationController;
 use App\Http\Controllers\Sales\QuotationConversionController;
 use App\Http\Controllers\Sales\SalesPipelineController;
+use App\Http\Controllers\Sales\SalesRecognitionController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
 
@@ -131,6 +132,13 @@ Route::middleware(['auth', 'crm.active', 'crm.2fa'])->group(function (): void {
     Route::post('/contracts/{contract}/terminate', [ContractController::class, 'terminate'])->name('contracts.terminate');
     Route::post('/contracts/{contract}/amendments', [ContractController::class, 'storeAmendment'])->name('contracts.amendments.store');
     Route::post('/contracts/{contract}/link-order', [ContractController::class, 'linkOrder'])->name('contracts.link-order');
+
+    // Sales Recognition Ledger (Phase 7)
+    Route::get('/sales-recognitions', [SalesRecognitionController::class, 'index'])->name('sales-recognitions.index');
+    Route::post('/orders/{order}/sales-recognition/request', [SalesRecognitionController::class, 'request'])->name('orders.sales-recognition.request');
+    Route::post('/orders/{order}/sales-recognition/approve', [SalesRecognitionController::class, 'approve'])->name('orders.sales-recognition.approve');
+    Route::post('/orders/{order}/sales-recognition/reject', [SalesRecognitionController::class, 'reject'])->name('orders.sales-recognition.reject');
+    Route::post('/orders/{order}/sales-recognition/cancel', [SalesRecognitionController::class, 'cancel'])->name('orders.sales-recognition.cancel');
 
     // Quản trị & Hệ thống
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

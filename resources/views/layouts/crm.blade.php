@@ -31,6 +31,7 @@
                 ['label' => 'Báo Giá', 'route' => 'quotations.index', 'icon' => 'file-text', 'active' => request()->routeIs('quotations.*')],
                 ['label' => 'Đơn Hàng', 'route' => 'orders.index', 'icon' => 'shopping-cart', 'active' => request()->routeIs('orders.*')],
                 ['label' => 'Hợp Đồng', 'route' => 'contracts.index', 'icon' => 'file-text', 'active' => request()->routeIs('contracts.*')],
+                ['label' => 'Ghi Nhận Doanh Số', 'route' => 'sales-recognitions.index', 'icon' => 'check', 'active' => request()->routeIs('sales-recognitions.*')],
             ],
         ],
         [

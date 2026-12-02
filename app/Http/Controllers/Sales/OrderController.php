@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Sales;
 
 use App\Domains\Sales\Actions\SaveOrderAction;
 use App\Domains\Sales\Services\OrderLifecycleService;
+use App\Domains\SalesRecognition\Services\SalesRecognitionService;
 use App\Domains\System\Services\AppSettingsService;
 use App\Http\Controllers\Controller;
 use App\Models\Contract;
@@ -22,6 +23,7 @@ class OrderController extends Controller
     public function __construct(
         private readonly SaveOrderAction $saveAction,
         private readonly OrderLifecycleService $lifecycleService,
+        private readonly SalesRecognitionService $salesRecognitionService,
         private readonly AppSettingsService $settingsService,
     ) {}
 
@@ -114,11 +116,15 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['customer', 'contact', 'quotation', 'opportunity', 'contract', 'contracts', 'owner', 'lines']);
+        $order->load([
+            'customer', 'contact', 'quotation', 'opportunity', 'contract', 'contracts', 'owner', 'lines',
+            'salesRecognitionRequests', 'salesRecognitionEntries.allocations.user', 'salesRecognitionReversals',
+        ]);
 
         return view('sales.orders.show', [
             'pageTitle' => "{$order->code} | Đơn Hàng | CRM App",
             'order' => $order,
+            'netRecognizedSales' => $this->salesRecognitionService->netSalesForOrder($order->id),
         ]);
     }
 

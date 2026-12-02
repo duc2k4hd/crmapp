@@ -4,6 +4,7 @@ namespace App\Http\Controllers\CrmCore;
 
 use App\Domains\CrmCore\Actions\MergeCustomersAction;
 use App\Domains\CrmCore\Services\DuplicateDetectionService;
+use App\Domains\SalesRecognition\Services\SalesRecognitionService;
 use App\Domains\System\Services\AuditLoggerService;
 use App\Domains\System\Services\NumberSequenceGenerator;
 use App\Http\Controllers\Controller;
@@ -186,8 +187,9 @@ class CustomerController extends Controller
         $activeTab = (string) $request->query('tab', 'overview');
 
         $validOrders = $customer->orders->where('order_status', '!=', 'cancelled');
+        $netSales = app(SalesRecognitionService::class)->netSalesForCustomer($customer->id);
         $kpis = [
-            'sales_amount' => AppFormatter::money(0),
+            'sales_amount' => AppFormatter::money($netSales),
             'collected_amount' => AppFormatter::money(0),
             'receivable_balance' => AppFormatter::money(0),
             'orders_count' => $validOrders->count(),

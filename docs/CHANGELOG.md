@@ -1,5 +1,12 @@
 # Lịch Sử Thay Đổi (`CHANGELOG.md`)
 
+## [0.8.0-phase7] - 02/12/2026
+### Đã hoàn thành (Phase 7 — Sales Recognition Ledger)
+- Tạo migration `2026_12_02_000007_create_sales_recognition_tables.php` (`sales_recognition_requests`, `sales_recognition_entries`, `sales_recognition_allocations`, `sales_recognition_reversals`, bổ sung cột snapshot `order_lines.is_sales_recognized`) và 4 Models tương ứng.
+- Triển khai `SalesRecognitionCalculator` (`pre_tax`/`post_tax`, tự loại bỏ hàng tặng và sản phẩm `is_sales_recognized = false`), `SalesAllocationSplitter` (chia tỷ lệ doanh số đa nhân sự bằng Largest Remainder Method chính xác đến 1đ), và `SalesRecognitionService` (Đề nghị -> Duyệt/Ghi có `idempotency_key` chống ghi trùng -> Từ chối -> Hủy sinh bút toán đảo `Reversal` không xóa lịch sử và không tự hủy đơn + `reversePartial` sẵn sàng cho Trả hàng).
+- Xây dựng `SalesRecognitionController`, Sổ cái Doanh số `/sales-recognitions`, tích hợp khối quản lý Ghi nhận Doanh số vào Chi tiết Đơn hàng, Sidebar và KPI Doanh số thật trên Customer 360.
+- Pass 42/42 PHPUnit tests (374 assertions), Laravel Pint và Vite build.
+
 ## [0.7.0-phase6] - 02/12/2026
 ### Đã hoàn thành (Phase 6 — Order & Contract)
 - Tạo migration `2026_12_02_000006_create_order_and_contract_tables.php` (`contracts`, `contract_amendments`, `orders`, `order_lines`, `quotation_order_allocations`, `contract_orders`) và 5 Models tương ứng.

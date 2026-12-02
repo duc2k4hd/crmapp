@@ -99,6 +99,7 @@ class SaveOrderAction
                 'product_name_snapshot' => trim((string) ($row['product_name_snapshot'] ?? '')) ?: ($product?->name ?? 'Hàng hóa'),
                 'unit_id' => $unit?->id,
                 'unit_name_snapshot' => trim((string) ($row['unit_name_snapshot'] ?? '')) ?: ($unit?->name ?? 'Cái'),
+                'is_sales_recognized' => empty($row['is_gift']) && ($product ? (bool) $product->is_sales_recognized : true),
                 'note' => $row['note'] ?? null,
             ];
         }
@@ -227,6 +228,7 @@ class SaveOrderAction
                     'line_total' => $calcLine['line_total'],
                     'is_gift' => $rawInput['is_gift'],
                     'below_floor_price' => $calcLine['below_floor_price'],
+                    'is_sales_recognized' => $snap['is_sales_recognized'],
                     'fulfillment_status' => 'pending',
                     'note' => $snap['note'],
                 ]);

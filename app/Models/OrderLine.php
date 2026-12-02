@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'cancelled_qty', 'invoiced_qty', 'unit_price', 'discount_type',
     'discount_value', 'line_discount_amount', 'allocated_order_discount',
     'tax_type', 'tax_rate', 'pre_tax_amount', 'tax_amount', 'line_total',
-    'is_gift', 'below_floor_price', 'fulfillment_status', 'note',
+    'is_gift', 'below_floor_price', 'is_sales_recognized', 'fulfillment_status', 'note',
 ])]
 class OrderLine extends Model
 {
@@ -37,6 +37,7 @@ class OrderLine extends Model
             'line_total' => 'decimal:2',
             'is_gift' => 'boolean',
             'below_floor_price' => 'boolean',
+            'is_sales_recognized' => 'boolean',
         ];
     }
 

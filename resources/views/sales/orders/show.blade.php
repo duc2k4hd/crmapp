@@ -149,4 +149,70 @@
             </div>
         </div>
     </div>
+
+    {{-- Khối Ghi Nhận Doanh Số (Phase 7) --}}
+    <div class="bg-white border border-[#E2E8F0] rounded-md p-4 mt-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+                <h2 class="text-[14px] font-semibold text-[#0F172A]">Ghi Nhận Doanh Số (Sales Recognition Ledger)</h2>
+                <div class="text-[12px] text-[#64748B]">
+                    Doanh số thuần đã ghi nhận: <strong class="tabular-nums text-[#16A34A]">{{ AppFormatter::money($netRecognizedSales ?? 0, $order->currency_code) }}</strong>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                @if ($order->order_status !== 'cancelled' && in_array($order->sales_status, ['draft', 'rejected'], true))
+                    <form method="POST" action="{{ route('orders.sales-recognition.request', $order) }}">
+                        @csrf
+                        <button type="submit" class="h-8 px-3 rounded bg-[#2563EB] text-white text-[12.5px] font-medium">Đề Nghị Ghi Doanh Số</button>
+                    </form>
+                @endif
+
+                @if ($order->sales_status === 'requested')
+                    <form method="POST" action="{{ route('orders.sales-recognition.approve', $order) }}" class="flex items-center gap-1.5">
+                        @csrf
+                        <input type="date" name="recognition_date" value="{{ now(config('crm.business_timezone'))->toDateString() }}" class="h-8 px-2 border border-[#E2E8F0] rounded text-[12.5px]">
+                        <button type="submit" class="h-8 px-3 rounded bg-[#16A34A] text-white text-[12.5px] font-medium">Duyệt &amp; Ghi Doanh Số</button>
+                    </form>
+                    <form method="POST" action="{{ route('orders.sales-recognition.reject', $order) }}" class="flex items-center gap-1.5">
+                        @csrf
+                        <input type="text" name="reason" required placeholder="Lý do từ chối..." class="h-8 px-2 border border-[#E2E8F0] rounded text-[12.5px] w-40">
+                        <button type="submit" class="h-8 px-3 rounded border border-[#DC2626] text-[#DC2626] text-[12.5px]">Từ Chối</button>
+                    </form>
+                @endif
+
+                @if ($order->sales_status === 'recorded')
+                    <form method="POST" action="{{ route('orders.sales-recognition.cancel', $order) }}" class="flex items-center gap-1.5">
+                        @csrf
+                        <input type="text" name="reason" required placeholder="Lý do hủy doanh số..." class="h-8 px-2 border border-[#E2E8F0] rounded text-[12.5px] w-44">
+                        <button type="submit" class="h-8 px-3 rounded border border-[#DC2626] text-[#DC2626] text-[12.5px]">Hủy Doanh Số</button>
+                    </form>
+                @endif
+            </div>
+        </div>
+
+        <div class="divide-y divide-[#E2E8F0] text-[12.5px]">
+            @forelse ($order->salesRecognitionEntries as $entry)
+                <div class="py-2 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="font-mono font-medium">{{ $entry->entry_no }}</span>
+                        · Ngày ghi: {{ AppFormatter::date($entry->recognition_date) }}
+                        · Cơ sở: {{ $entry->policy_basis === 'post_tax' ? 'Sau thuế' : 'Trước thuế' }}
+                        @foreach ($entry->allocations as $al)
+                            <span class="ml-1 px-1.5 py-0.5 rounded bg-[#F8FAFC] border border-[#E2E8F0]">{{ $al->user?->name }}: {{ number_format((float) $al->share_percent, 2) }}%</span>
+                        @endforeach
+                    </div>
+                    <span class="font-semibold tabular-nums text-[#16A34A]">+{{ AppFormatter::money($entry->recognized_amount, $order->currency_code) }}</span>
+                </div>
+            @empty
+                <div class="py-4 text-center text-[#64748B]">Chưa có bút toán ghi nhận doanh số cho đơn hàng này.</div>
+            @endforelse
+
+            @foreach ($order->salesRecognitionReversals as $rev)
+                <div class="py-2 flex flex-wrap items-center justify-between gap-2 text-[#DC2626]">
+                    <div>Đảo / Giảm doanh số ({{ AppFormatter::date($rev->reversal_date) }}) · {{ $rev->reason }}</div>
+                    <span class="font-semibold tabular-nums">-{{ AppFormatter::money($rev->reversal_amount, $order->currency_code) }}</span>
+                </div>
+            @endforeach
+        </div>
+    </div>
 </x-layouts.crm>

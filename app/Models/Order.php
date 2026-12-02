@@ -104,6 +104,21 @@ class Order extends Model
             ->withTimestamps();
     }
 
+    public function salesRecognitionRequests(): HasMany
+    {
+        return $this->hasMany(SalesRecognitionRequest::class)->orderByDesc('id');
+    }
+
+    public function salesRecognitionEntries(): HasMany
+    {
+        return $this->hasMany(SalesRecognitionEntry::class)->orderByDesc('id');
+    }
+
+    public function salesRecognitionReversals(): HasMany
+    {
+        return $this->hasMany(SalesRecognitionReversal::class)->orderByDesc('id');
+    }
+
     public function isEditable(): bool
     {
         return $this->order_status === 'draft'
