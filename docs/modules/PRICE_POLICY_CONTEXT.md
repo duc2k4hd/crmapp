@@ -19,5 +19,5 @@
 17. **Module phụ thuộc:** `PRODUCT`, `CUSTOMER`, `QUOTATION`, `ORDER`, `APPROVAL`.
 18. **Edge cases:** Hai chính sách cùng `priority` với giá khác nhau; khách hàng thuộc 2 nhóm; giá áp xong thấp hơn `product.floor_price` kích hoạt cảnh báo/duyệt.
 19. **Test cases:** `TC-PRICE-01..08`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 4).
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 4)` — Đã hoàn tất `price_policies`, `price_policy_items`, `currencies`, `exchange_rates`, `PricingEngine`, `PriceResolutionService`, `PricePolicyController` (Web + `/api/v1/price-policies/resolve`) và kiểm thử qua `PricingEngineTest`, `ProductAndPricingTest`.
 21. **Các vấn đề đã biết:** Cần lưu version hoặc snapshot chi tiết bảng giá khi chứng từ đã xác nhận để tránh sai lệch khi sửa lại bảng giá cũ.

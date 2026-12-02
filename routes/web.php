@@ -13,6 +13,9 @@ use App\Http\Controllers\CustomerCare\ActivityController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Pricing\PricePolicyController;
+use App\Http\Controllers\Pricing\ProductController;
+use App\Http\Controllers\Pricing\PromotionController;
 use App\Http\Controllers\ProtectedFileController;
 use App\Http\Controllers\Sales\OpportunityController;
 use App\Http\Controllers\Sales\SalesPipelineController;
@@ -77,6 +80,20 @@ Route::middleware(['auth', 'crm.active', 'crm.2fa'])->group(function (): void {
     Route::post('/activities', [ActivityController::class, 'store'])->name('activities.store');
     Route::post('/activities/{activity}/complete', [ActivityController::class, 'complete'])->name('activities.complete');
     Route::post('/activities/{activity}/reschedule', [ActivityController::class, 'reschedule'])->name('activities.reschedule');
+
+    // Product & Pricing (Phase 4)
+    Route::resource('products', ProductController::class)->except(['destroy']);
+    Route::post('/products/{product}/conversions', [ProductController::class, 'storeConversion'])->name('products.conversions.store');
+
+    Route::get('/price-policies', [PricePolicyController::class, 'index'])->name('price-policies.index');
+    Route::post('/price-policies', [PricePolicyController::class, 'store'])->name('price-policies.store');
+    Route::post('/price-policies/{pricePolicy}/items', [PricePolicyController::class, 'storeItem'])->name('price-policies.items.store');
+
+    Route::get('/promotions', [PromotionController::class, 'index'])->name('promotions.index');
+    Route::post('/promotions', [PromotionController::class, 'store'])->name('promotions.store');
+
+    Route::get('/api/v1/products/search', [ProductController::class, 'searchApi'])->name('api.v1.products.search');
+    Route::get('/api/v1/price-policies/resolve', [PricePolicyController::class, 'resolveApi'])->name('api.v1.price-policies.resolve');
 
     // Quản trị & Hệ thống
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

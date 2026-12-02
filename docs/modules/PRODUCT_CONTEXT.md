@@ -19,5 +19,5 @@
 17. **Module phụ thuộc:** `PRICE_POLICY`, `PROMOTION`, `QUOTATION`, `ORDER`, `INVENTORY`, `WARRANTY`.
 18. **Edge cases:** Sửa hệ số quy đổi khi đã có chứng từ kho; bán hàng theo đơn vị thùng quy đổi về đơn vị lẻ trong kho.
 19. **Test cases:** `TC-PROD-01..06`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 4).
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 4)` — Đã hoàn tất `products`, `product_categories`, `brands`, `product_units`, `unit_conversions`, `ProductController` (Web + `/api/v1/products/search`), views `pricing/products/*` và kiểm thử qua `ProductAndPricingTest`.
 21. **Các vấn đề đã biết:** Ảnh sản phẩm lưu tại `/storage/app/public/products/` với symlink chọn lọc an toàn.

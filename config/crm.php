@@ -73,5 +73,8 @@ return [
         'delivery' => ['prefix' => 'PGH', 'include_year' => true, 'padding' => 6],
         'payment' => ['prefix' => 'PT', 'include_year' => true, 'padding' => 6],
         'sales_return' => ['prefix' => 'TH', 'include_year' => true, 'padding' => 6],
+        'product' => ['prefix' => 'SP', 'include_year' => false, 'padding' => 6],
+        'price_policy' => ['prefix' => 'CSG', 'include_year' => false, 'padding' => 4],
+        'promotion' => ['prefix' => 'KM', 'include_year' => false, 'padding' => 4],
     ],
 ];

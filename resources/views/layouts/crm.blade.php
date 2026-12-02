@@ -30,7 +30,14 @@
                 ['label' => 'Cơ Hội', 'route' => 'opportunities.index', 'icon' => 'briefcase', 'active' => request()->routeIs('opportunities.*')],
                 ['label' => 'Báo Giá', 'phase' => 'P5', 'icon' => 'file-text'],
                 ['label' => 'Đơn Hàng', 'phase' => 'P6', 'icon' => 'shopping-cart'],
-                ['label' => 'Hàng Hóa', 'phase' => 'P4', 'icon' => 'package'],
+            ],
+        ],
+        [
+            'label' => 'Hàng Hóa & Giá',
+            'items' => [
+                ['label' => 'Hàng Hóa', 'route' => 'products.index', 'icon' => 'package', 'active' => request()->routeIs('products.*')],
+                ['label' => 'Chính Sách Giá', 'route' => 'price-policies.index', 'icon' => 'file-text', 'active' => request()->routeIs('price-policies.*')],
+                ['label' => 'Khuyến Mại', 'route' => 'promotions.index', 'icon' => 'file-text', 'active' => request()->routeIs('promotions.*')],
             ],
         ],
         [

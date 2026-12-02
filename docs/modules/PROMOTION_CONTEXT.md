@@ -19,5 +19,5 @@
 17. **Module phụ thuộc:** `PRODUCT`, `PRICE_POLICY`, `QUOTATION`, `ORDER`, `INVENTORY`.
 18. **Edge cases:** Nhiều khuyến mại cộng dồn làm tổng giảm > giá trị hàng; hàng tặng hết tồn kho khi xuất đơn.
 19. **Test cases:** `TC-PROMO-01..06`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 4).
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 4)` — Đã hoàn tất `promotions`, `promotion_rules`, `PromotionEvaluationService`, `PromotionController` và kiểm thử qua `ProductAndPricingTest`.
 21. **Các vấn đề đã biết:** Cần kiểm tra kỹ cách xử lý thuế của hàng tặng khuyến mại theo quy định doanh nghiệp cấu hình.

@@ -1,5 +1,13 @@
 # Lịch Sử Thay Đổi (`CHANGELOG.md`)
 
+## [0.5.0-phase4] - 02/12/2026
+### Đã hoàn thành (Phase 4 — Product & Pricing Engine)
+- Tạo migration `2026_12_02_000004_create_product_and_pricing_tables.php`, 10 Models và `ProductPricingSeeder` (tiền tệ VND/USD, ĐVT chuẩn, danh mục, thương hiệu).
+- Triển khai `PricingEngine` (`v1`, 100% `bcmath`, hỗ trợ giá trước/sau thuế, nhiều thuế suất, hàng không chịu thuế, hàng tặng, phí giao hàng, phân bổ chiết khấu toàn đơn Largest Remainder chính xác đến 1 đồng, kiểm tra giá sàn).
+- Triển khai `PriceResolutionService` (ưu tiên `priority ASC` -> `unit_price ASC`, trả về lý do áp giá & cảnh báo giá sàn) và `PromotionEvaluationService` (chặn trần `max_discount_amount`, hỗ trợ hàng tặng).
+- Xây dựng Controllers, API `/api/v1/products/search`, `/api/v1/price-policies/resolve`, giao diện Hàng hóa & ĐVT quy đổi, Chính sách giá, Khuyến mại và mở rộng Global Search.
+- Pass 34/34 PHPUnit tests (247 assertions), Laravel Pint và Vite build.
+
 ## [0.4.0-phase3] - 02/12/2026
 ### Đã hoàn thành (Phase 3 — Sales Pipeline & Activities)
 - Tạo migration `2026_12_02_000003_create_sales_pipeline_and_activity_tables.php`, 7 Models (`SalesPipeline`, `PipelineStage`, `Opportunity`, `OpportunityStageHistory`, `Activity`, `ActivityRelation`, `ActivityReminder`) và `SalesPipelineSeeder` (8 giai đoạn chuẩn).

@@ -9,6 +9,7 @@ use App\Models\Department;
 use App\Models\Lead;
 use App\Models\LeadPool;
 use App\Models\Opportunity;
+use App\Models\Product;
 use App\Models\User;
 use App\Support\AppFormatter;
 
@@ -99,6 +100,27 @@ class GlobalSearchService
                 'subtitle' => implode(' · ', array_filter([$item->code, $item->customer?->name, AppFormatter::money($item->official_value)])),
                 'url' => route('opportunities.show', $item),
                 'badge' => 'Cơ hội',
+            ])->all();
+        }
+
+        $products = Product::query()
+            ->where(function ($builder) use ($safeLike, $asciiLike): void {
+                $builder->where('code', 'like', $safeLike)
+                    ->orWhere('sku', 'like', $safeLike)
+                    ->orWhere('model', 'like', $safeLike)
+                    ->orWhere('name', 'like', $safeLike)
+                    ->orWhere('search_text_ascii', 'like', $asciiLike);
+            })
+            ->limit(5)
+            ->get(['id', 'code', 'sku', 'name', 'sale_price']);
+
+        if ($products->isNotEmpty()) {
+            $groups['Hàng Hóa'] = $products->map(fn (Product $item): array => [
+                'id' => 'prod-'.$item->id,
+                'title' => $item->name,
+                'subtitle' => implode(' · ', array_filter([$item->sku, AppFormatter::money($item->sale_price)])),
+                'url' => route('products.show', $item),
+                'badge' => 'Hàng hóa',
             ])->all();
         }
 

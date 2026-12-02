@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             FoundationSeeder::class,
             CrmCoreSeeder::class,
             SalesPipelineSeeder::class,
+            ProductPricingSeeder::class,
         ]);
     }
 }
