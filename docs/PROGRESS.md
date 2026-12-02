@@ -1,8 +1,8 @@
 # Tiến Độ Triển Khai Dự Án (`PROGRESS.md`)
 
 - **Cập nhật lần cuối:** 02/12/2026
-- **Phase đang thực hiện:** Phase 8 — Inventory Ledger, Delivery nhiều đợt & Purchase Request (`Đã hoàn tất`)
-- **Phase tiếp theo:** Phase 9 — Invoice, Payment Allocation & Receivable (Hóa đơn, Thực thu & Phân bổ thanh toán 1 phiếu thu -> nhiều đơn, Công nợ phải thu & Tuổi nợ)
+- **Phase đang thực hiện:** Phase 9 — Invoice, Payment Allocation & Receivable (`Đã hoàn tất`)
+- **Phase tiếp theo:** Phase 10 — Sales Return (Trả lại hàng bán 4 bước: Duyệt -> Nhận/Kiểm hàng -> Nhập kho bán/cách ly -> Giảm doanh số & Công nợ/Hoàn tiền) + **Kịch bản nghiệm thu E2E 8 bước bắt buộc**
 
 ---
 
@@ -18,5 +18,6 @@
 | Phase 5 | Quotation | Hoàn tất | 100% | Báo giá, `SaveQuotationAction`, `QuotationLifecycleService`, `QuotationRevisionDiffService`, Paste Excel, Link bảo mật `/q/{token}`, mẫu in A4 tiếng Việt. |
 | Phase 6 | Order & Contract | Hoàn tất | 100% | Đơn hàng 7 trục State Machine độc lập, chuyển đổi toàn phần/từng phần từ Báo giá (`lockForUpdate()`), Hợp đồng & Phụ lục + Tiến độ thực hiện. |
 | Phase 7 | Sales Recognition | Hoàn tất | 100% | Sổ cái Ghi nhận Doanh số bất biến, `SalesRecognitionCalculator`, `SalesAllocationSplitter` (Largest Remainder), `idempotency_key`, đảo bút toán Reversal & KPI Doanh số thật trên Customer 360. |
-| Phase 8 | Inventory & Delivery | Hoàn tất | 100% | Đã triển khai `2026_12_02_000008_create_inventory_delivery_and_purchase_request_tables` (8 bảng), `InventorySeeder` (`KHO-CHINH` & `KHO-CACHLY`), `InventoryLedgerService` (nhập/xuất/giữ hàng/giải phóng/rebuild với `lockForUpdate()` & `idempotency_key`), `DeliveryFulfillmentService` (giao nhiều đợt, tách bạch Xuất kho vs Đã giao, hoàn hàng vào kho cách ly), `PurchaseRequestService` (tính thiếu tồn chống trùng & nhập kho); 45/45 PHPUnit tests pass (424 assertions). |
-| Phase 9–19 | Invoice & Receivable -> Production | Chưa bắt đầu | 0% | Phụ thuộc các Phase trước theo `DEVELOPMENT_PLAN.md`. |
+| Phase 8 | Inventory & Delivery | Hoàn tất | 100% | Sổ cái tồn kho (`InventoryLedgerService` + `lockForUpdate()`), Giữ hàng, Giao hàng nhiều đợt tách bạch Xuất kho vs Đã giao, Hoàn hàng kho cách ly, Yêu cầu mua hàng từ thiếu tồn. |
+| Phase 9 | Invoice, Payment & Receivable | Hoàn tất | 100% | Đã triển khai `2026_12_02_000009_create_finance_tables` (6 bảng), `InvoiceService` (chặn đơn `sales_status = draft`, hỗ trợ gộp nhiều đơn, phát hành hóa đơn), `PaymentAllocationService` (xác minh thực thu, phân bổ 1 phiếu thu -> nhiều đơn có `lockForUpdate()`, tiền trả trước `unallocated_amount`), `ReceivableService` (một nguồn phải thu duy nhất chống đếm trùng, phân nhóm 5 bậc tuổi nợ, điều chỉnh công nợ), hoàn thiện đủ 4 KPI thật trên Customer 360; 48/48 PHPUnit tests pass (473 assertions). |
+| Phase 10–19 | Sales Return -> Production | Chưa bắt đầu | 0% | Phụ thuộc các Phase trước theo `DEVELOPMENT_PLAN.md`. |

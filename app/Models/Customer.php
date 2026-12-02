@@ -115,6 +115,21 @@ class Customer extends Model
         return $this->hasMany(Contract::class)->orderByDesc('id');
     }
 
+    public function receivables(): HasMany
+    {
+        return $this->hasMany(Receivable::class)->orderByDesc('issue_date')->orderByDesc('id');
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->orderByDesc('payment_date')->orderByDesc('id');
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class)->orderByDesc('id');
+    }
+
     public function activities(): MorphToMany
     {
         return $this->morphToMany(Activity::class, 'relatable', 'activity_relations')->orderByDesc('created_at');

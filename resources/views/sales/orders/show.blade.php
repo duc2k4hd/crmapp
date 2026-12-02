@@ -46,6 +46,13 @@
                 @endif
                 <a href="{{ route('orders.print', $order) }}" target="_blank" class="h-8 px-3 rounded border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[13px] inline-flex items-center">In Đơn Hàng</a>
 
+                @if (! in_array($order->order_status, ['draft', 'cancelled'], true) && $order->sales_status !== 'draft' && $order->invoice_status === 'not_invoiced')
+                    <form method="POST" action="{{ route('orders.request-invoice', $order) }}">
+                        @csrf
+                        <button type="submit" class="h-8 px-3 rounded border border-[#2563EB] text-[#2563EB] hover:bg-[#2563EB]/10 text-[13px] font-medium">Đề Nghị Xuất Hóa Đơn</button>
+                    </form>
+                @endif
+
                 @if ($order->order_status === 'draft')
                     <form method="POST" action="{{ route('orders.confirm', $order) }}">
                         @csrf

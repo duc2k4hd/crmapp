@@ -4,6 +4,7 @@ namespace App\Http\Controllers\CrmCore;
 
 use App\Domains\CrmCore\Actions\MergeCustomersAction;
 use App\Domains\CrmCore\Services\DuplicateDetectionService;
+use App\Domains\Finance\Services\ReceivableService;
 use App\Domains\SalesRecognition\Services\SalesRecognitionService;
 use App\Domains\System\Services\AuditLoggerService;
 use App\Domains\System\Services\NumberSequenceGenerator;
@@ -173,6 +174,8 @@ class CustomerController extends Controller
             'opportunities.stage',
             'quotations',
             'orders',
+            'receivables',
+            'payments',
             'activities.assignee',
         ]);
 
@@ -188,10 +191,11 @@ class CustomerController extends Controller
 
         $validOrders = $customer->orders->where('order_status', '!=', 'cancelled');
         $netSales = app(SalesRecognitionService::class)->netSalesForCustomer($customer->id);
+        $receivableService = app(ReceivableService::class);
         $kpis = [
             'sales_amount' => AppFormatter::money($netSales),
-            'collected_amount' => AppFormatter::money(0),
-            'receivable_balance' => AppFormatter::money(0),
+            'collected_amount' => AppFormatter::money($receivableService->customerCollectedAmount($customer->id)),
+            'receivable_balance' => AppFormatter::money($receivableService->customerReceivableBalance($customer->id)),
             'orders_count' => $validOrders->count(),
         ];
 

@@ -1,5 +1,14 @@
 # Lịch Sử Thay Đổi (`CHANGELOG.md`)
 
+## [0.10.0-phase9] - 02/12/2026
+### Đã hoàn thành (Phase 9 — Invoice, Payment Allocation & Receivable)
+- Tạo migration `2026_12_02_000009_create_finance_tables.php` (6 bảng: `invoices`, `invoice_order_allocations`, `receivables` với unique `(source_type, source_id)`, `receivable_adjustments`, `payments`, `payment_allocations`) và 6 Models tương ứng.
+- Triển khai `ReceivableService` (chính sách một nguồn phải thu duy nhất chống đếm trùng, tự động sinh khoản phải thu khi xác nhận đơn hàng, điều chỉnh công nợ có lý do, tính lại số dư & đồng bộ `orders.payment_status`, báo cáo tuổi nợ 5 bậc bằng `bcmath`).
+- Triển khai `InvoiceService` (chặn đơn hàng `sales_status = draft` hoặc `order_status = draft/cancelled`, hỗ trợ gộp nhiều đơn cùng khách hàng, phát hành hóa đơn và cập nhật `orders.invoice_status`).
+- Triển khai `PaymentAllocationService` (xác minh thực thu trước khi phân bổ, phân bổ 1 phiếu thu cho nhiều khoản phải thu với `lockForUpdate()`, quản lý tiền trả trước `unallocated_amount`).
+- Xây dựng giao diện `/invoices`, `/payments`, `/receivables`, tích hợp nút đề nghị xuất hóa đơn vào Chi tiết Đơn hàng, thêm nhóm Tài Chính vào Sidebar và hoàn thiện đủ 4 KPI thật (Doanh số, Thực thu, Công nợ, Đơn hàng) + Tab `Công Nợ` trên Customer 360.
+- Pass 48/48 PHPUnit tests (473 assertions), Laravel Pint và Vite build.
+
 ## [0.9.0-phase8] - 02/12/2026
 ### Đã hoàn thành (Phase 8 — Inventory Ledger, Delivery & Purchase Request)
 - Tạo migration `2026_12_02_000008_create_inventory_delivery_and_purchase_request_tables.php` (8 bảng: `warehouses`, `stock_balances`, `stock_movements`, `stock_reservations`, `deliveries`, `delivery_lines`, `purchase_requests`, `purchase_request_lines`), 8 Models và `InventorySeeder` (`KHO-CHINH` mặc định và `KHO-CACHLY` hàng hỏng).

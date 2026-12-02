@@ -2,6 +2,7 @@
 
 namespace App\Domains\Sales\Services;
 
+use App\Domains\Finance\Services\ReceivableService;
 use App\Domains\System\Services\AuditLoggerService;
 use App\Models\Order;
 use App\Models\QuotationOrderAllocation;
@@ -13,6 +14,7 @@ class OrderLifecycleService
 {
     public function __construct(
         private readonly AuditLoggerService $auditLogger,
+        private readonly ReceivableService $receivableService,
     ) {}
 
     public function confirm(Order $order, User $actor): Order
@@ -37,6 +39,9 @@ class OrderLifecycleService
         ]);
 
         $this->auditLogger->log('order.confirmed', $order, ['order_status' => 'draft'], ['order_status' => 'confirmed'], null, null, 'web', $actor);
+
+        // Tự động sinh khoản phải thu nếu chính sách hệ thống là on_confirmed_order (mặc định)
+        $this->receivableService->ensureForOrder($order->fresh(['customer']), $actor);
 
         return $order;
     }

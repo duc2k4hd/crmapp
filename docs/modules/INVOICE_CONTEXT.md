@@ -18,6 +18,6 @@
 16. **Công thức:** Tính lại bằng `PricingEngine` khớp snapshot đơn hàng gốc.
 17. **Module phụ thuộc:** `ORDER`, `CUSTOMER`, `DELIVERY`, `RECEIVABLE`, `INTEGRATION`, `AUDIT`.
 18. **Edge cases:** Một đơn hàng xuất 2 hóa đơn theo 2 đợt giao; gộp 3 đơn hàng thành 1 hóa đơn; nhận webhook hóa đơn điều chỉnh giảm do trả hàng.
-19. **Test cases:** `TC-INVC-01..07`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 9).
+19. **Test cases:** `FinanceInvoicePaymentReceivableTest` (`TC-INVC-01..07`).
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 9)`.
 21. **Các vấn đề đã biết:** Nghiệp vụ phát hành hóa đơn điện tử hợp pháp phụ thuộc tích hợp API nhà cung cấp thực tế ở Phase 15.

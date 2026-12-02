@@ -18,6 +18,6 @@
 16. **Công thức:** `remaining_balance = original_amount + increase_adjusted_amount - decrease_adjusted_amount - allocated_paid_amount`.
 17. **Module phụ thuộc:** `CUSTOMER`, `ORDER`, `INVOICE`, `PAYMENT`, `SALES_RETURN`, `REPORT`, `NOTIFICATION`.
 18. **Edge cases:** Thanh toán xong 100% sau đó khách trả lại 2 sản phẩm -> công nợ âm chuyển thành hoàn tiền hoặc số dư trả trước (`unallocated`); đối chiếu công nợ đầu kỳ khớp số dư cuối kỳ trước.
-19. **Test cases:** `TC-REC-01..09`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 9).
+19. **Test cases:** `FinanceInvoicePaymentReceivableTest` (`TC-REC-01..09`).
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 9)`.
 21. **Các vấn đề đã biết:** Chưa có.

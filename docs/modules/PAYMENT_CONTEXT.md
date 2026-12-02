@@ -18,6 +18,6 @@
 16. **Công thức:** `unallocated_amount = amount - SUM(payment_allocations.allocated_amount)`.
 17. **Module phụ thuộc:** `CUSTOMER`, `ORDER`, `RECEIVABLE`, `SALES_RETURN`, `AUDIT`.
 18. **Edge cases:** Khách chuyển 20tr trả đơn A 12tr, đơn B 5tr, còn 3tr treo trả trước -> sau đó tạo đơn C dùng 3tr này phân bổ vào; thanh toán trước khi giao hàng.
-19. **Test cases:** `TC-PAY-01..09`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 9).
+19. **Test cases:** `FinanceInvoicePaymentReceivableTest` (`TC-PAY-01..09`).
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 9)`.
 21. **Các vấn đề đã biết:** File ảnh ủy nhiệm chi lưu tại `/storage/app/public/protected/payments/`.

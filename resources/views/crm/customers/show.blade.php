@@ -282,6 +282,28 @@
                         <div class="py-6 text-center text-[#64748B]">Chưa có đơn hàng nào của khách hàng này.</div>
                     @endforelse
                 </div>
+            @elseif ($activeTab === 'receivables')
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-[14px] font-semibold">Công Nợ Phải Thu ({{ $customer->receivables->count() }})</h2>
+                    <a href="{{ route('payments.index') }}" class="h-8 px-3 rounded bg-[#2563EB] text-white text-[12.5px] font-medium inline-flex items-center">+ Ghi Nhận Thanh Toán</a>
+                </div>
+                <div class="divide-y divide-[#E2E8F0] text-[13px]">
+                    @forelse ($customer->receivables as $rec)
+                        <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="font-mono font-medium">{{ $rec->code }}</span>
+                                · Hạn TT: <span class="tabular-nums {{ $rec->isOverdue() ? 'text-[#DC2626] font-medium' : '' }}">{{ AppFormatter::date($rec->due_date) }}</span>
+                                · Trạng thái: {{ $rec->status }}
+                            </div>
+                            <div class="text-right tabular-nums">
+                                <span class="text-[#64748B] mr-2">Đã thu: {{ AppFormatter::money($rec->allocated_paid_amount, $rec->currency_code) }}</span>
+                                <span class="font-semibold text-[#D97706]">Còn nợ: {{ AppFormatter::money($rec->remaining_balance, $rec->currency_code) }}</span>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="py-6 text-center text-[#64748B]">Chưa có khoản công nợ nào của khách hàng này.</div>
+                    @endforelse
+                </div>
             @elseif ($activeTab === 'activities')
                 <form method="POST" action="{{ route('activities.store') }}" class="grid grid-cols-1 sm:grid-cols-5 gap-2 p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded mb-4">
                     @csrf

@@ -11,6 +11,9 @@ use App\Http\Controllers\CrmCore\LeadController;
 use App\Http\Controllers\CrmCore\LeadPoolController;
 use App\Http\Controllers\CustomerCare\ActivityController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Finance\InvoiceController;
+use App\Http\Controllers\Finance\PaymentController;
+use App\Http\Controllers\Finance\ReceivableController;
 use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\Inventory\DeliveryController;
 use App\Http\Controllers\Inventory\InventoryController;
@@ -162,6 +165,20 @@ Route::middleware(['auth', 'crm.active', 'crm.2fa'])->group(function (): void {
     Route::post('/orders/{order}/purchase-requests', [PurchaseRequestController::class, 'storeFromOrder'])->name('orders.purchase-requests.store');
     Route::post('/purchase-requests/{purchaseRequest}/approve', [PurchaseRequestController::class, 'approve'])->name('purchase-requests.approve');
     Route::post('/purchase-requests/{purchaseRequest}/receive', [PurchaseRequestController::class, 'receive'])->name('purchase-requests.receive');
+
+    // Finance: Invoices, Payments & Receivables (Phase 9)
+    Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+    Route::post('/orders/{order}/request-invoice', [InvoiceController::class, 'requestForOrder'])->name('orders.request-invoice');
+    Route::post('/invoices/{invoice}/issue', [InvoiceController::class, 'issue'])->name('invoices.issue');
+
+    Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+    Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store');
+    Route::get('/payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
+    Route::post('/payments/{payment}/verify', [PaymentController::class, 'verify'])->name('payments.verify');
+    Route::post('/payments/{payment}/allocate', [PaymentController::class, 'allocate'])->name('payments.allocate');
+
+    Route::get('/receivables', [ReceivableController::class, 'index'])->name('receivables.index');
+    Route::post('/receivables/{receivable}/adjust', [ReceivableController::class, 'adjust'])->name('receivables.adjust');
 
     // Quản trị & Hệ thống
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

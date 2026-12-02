@@ -46,6 +46,14 @@
             ],
         ],
         [
+            'label' => 'Tài Chính & Công Nợ',
+            'items' => [
+                ['label' => 'Hóa Đơn', 'route' => 'invoices.index', 'icon' => 'file-text', 'active' => request()->routeIs('invoices.*')],
+                ['label' => 'Thanh Toán', 'route' => 'payments.index', 'icon' => 'check', 'active' => request()->routeIs('payments.*')],
+                ['label' => 'Công Nợ & Tuổi Nợ', 'route' => 'receivables.index', 'icon' => 'history', 'active' => request()->routeIs('receivables.*')],
+            ],
+        ],
+        [
             'label' => 'Quản Trị Hệ Thống',
             'items' => [
                 ['label' => 'Quy Trình Bán Hàng', 'route' => 'pipelines.index', 'icon' => 'briefcase', 'active' => request()->routeIs('pipelines.*')],
