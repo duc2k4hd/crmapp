@@ -75,6 +75,7 @@
             'items' => [
                 ['label' => 'Quy Trình Bán Hàng', 'route' => 'pipelines.index', 'icon' => 'briefcase', 'active' => request()->routeIs('pipelines.*')],
                 ['label' => 'Tự Động Hóa & Tùy Biến', 'route' => 'automation.index', 'icon' => 'settings', 'active' => request()->routeIs('automation.*')],
+                ['label' => 'Dữ Liệu & Tích Hợp', 'route' => 'integrations.index', 'icon' => 'package', 'active' => request()->routeIs('integrations.*')],
                 ['label' => 'Nhật Ký Hệ Thống', 'route' => 'audit-logs.index', 'icon' => 'history', 'active' => request()->routeIs('audit-logs.*')],
                 ['label' => 'Bảo Mật & 2FA', 'route' => 'security.index', 'icon' => 'shield-check', 'active' => request()->routeIs('security.*')],
                 ['label' => 'Cài Đặt Hệ Thống', 'route' => 'settings.index', 'icon' => 'settings', 'active' => request()->routeIs('settings.*')],
@@ -90,6 +91,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#2563EB">
     <title>{{ $pageTitle ?? config('crm.website_title') }}</title>
     @livewireStyles
     @vite(['resources/css/app.css', 'resources/js/app.js'], 'assets/build')

@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\AutomationController;
+use App\Http\Controllers\Admin\IntegrationAndDataController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\HealthCheckController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\SecurityController;
@@ -42,7 +44,8 @@ use App\Http\Controllers\Sales\SalesReturnController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
 
-// Public secure link xem báo giá (token hash + hết hạn + noindex)
+// Public health check endpoint (Production Readiness) & public secure quotation link
+Route::get('/health', HealthCheckController::class)->name('health');
 Route::get('/q/{token}', [PublicQuotationShareController::class, 'show'])->name('quotations.public');
 
 Route::middleware('guest')->group(function (): void {
@@ -234,6 +237,15 @@ Route::middleware(['auth', 'crm.active', 'crm.2fa'])->group(function (): void {
     Route::post('/automation/workflows', [AutomationController::class, 'storeWorkflowRule'])->name('automation.workflows.store');
     Route::post('/automation/approvals', [AutomationController::class, 'storeApprovalWorkflow'])->name('automation.approvals.store');
     Route::post('/automation/custom-fields', [AutomationController::class, 'storeCustomField'])->name('automation.custom-fields.store');
+
+    // Data Import/Export, Webhooks & Extended CRM (Phase 15-16)
+    Route::get('/integrations', [IntegrationAndDataController::class, 'index'])->name('integrations.index');
+    Route::get('/integrations/export/customers', [IntegrationAndDataController::class, 'exportCustomers'])->name('integrations.export.customers');
+    Route::get('/integrations/export/orders', [IntegrationAndDataController::class, 'exportOrders'])->name('integrations.export.orders');
+    Route::post('/integrations/import/customers', [IntegrationAndDataController::class, 'importCustomers'])->name('integrations.import.customers');
+    Route::post('/integrations/webhooks', [IntegrationAndDataController::class, 'storeWebhook'])->name('integrations.webhooks.store');
+    Route::post('/integrations/projects', [IntegrationAndDataController::class, 'storeProject'])->name('integrations.projects.store');
+    Route::post('/integrations/partners', [IntegrationAndDataController::class, 'storePartner'])->name('integrations.partners.store');
 
     // Quản trị & Hệ thống
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

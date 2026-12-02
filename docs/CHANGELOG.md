@@ -1,5 +1,12 @@
 # Lịch Sử Thay Đổi (`CHANGELOG.md`)
 
+## [1.0.0-release] - 02/12/2026
+### Đã hoàn thành (Phase 15–19 — Import/Export, Webhook HMAC, Extended CRM, PWA & Production Readiness)
+- Tạo migration `2026_12_02_000015_create_integration_and_extended_crm_tables.php` (`webhook_endpoints`, `webhook_deliveries`, `import_batches`, `sales_projects`, `partners`) và 5 Models tương ứng.
+- Triển khai `SafeCsvExportService` (xuất CSV UTF-8 BOM chống Formula Injection `=`, `+`, `-`, `@`), `CsvImportService` (nhập CSV Khách hàng lọc trùng SĐT/Email/MST + log lô) và `WebhookDispatcherService` (ký `HMAC-SHA256`, bí mật mã hóa encrypted, idempotency chống gửi trùng).
+- Xây dựng giao diện `/integrations` (Xuất/Nhập CSV, Webhook, Dự án bán hàng, Đối tác/NCC), cấu hình PWA (`public/manifest.webmanifest`, `public/sw.js` không cache dữ liệu nhạy cảm) và endpoint `/health` kiểm tra kết nối DB sẵn sàng Production.
+- Pass toàn bộ **56/56 PHPUnit tests (640 assertions, 0 failed)**, Laravel Pint và Vite production build.
+
 ## [0.15.0-phase14] - 02/12/2026
 ### Đã hoàn thành (Phase 14 — Automation, Workflow Engine, Approval đa cấp & Custom Fields)
 - Tạo migration `2026_12_02_000014_create_automation_and_customization_tables.php` (6 bảng: `workflow_rules`, `workflow_execution_logs`, `approval_workflows`, `approval_requests`, `custom_fields`, `custom_field_values`) và 6 Models tương ứng.

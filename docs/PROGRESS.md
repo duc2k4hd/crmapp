@@ -1,8 +1,8 @@
 # Tiến Độ Triển Khai Dự Án (`PROGRESS.md`)
 
 - **Cập nhật lần cuối:** 02/12/2026
-- **Phase đang thực hiện:** Phase 14 — Automation, Workflow Engine, Approval đa cấp & Custom Fields (`Đã hoàn tất`)
-- **Phase tiếp theo:** Phase 15 — Import/Export CSV/Excel an toàn (chống Formula Injection) & REST API v1 + Webhook HMAC
+- **Phase đang thực hiện:** Phase 15–19 — Import/Export an toàn, Webhook HMAC, Extended CRM, PWA & Production Readiness (`Đã hoàn tất toàn bộ 19 Phase`)
+- **Trạng thái hệ thống:** Sẵn sàng nghiệm thu và triển khai Production cho `https://crmapp.id.vn` (`56/56 PHPUnit tests pass · 640 assertions · 0 failed`).
 
 ---
 
@@ -24,5 +24,5 @@
 | Phase 11 | Customer Care | Hoàn tất | 100% | Thẻ chăm sóc (`trigger_event_key`), Phiếu tư vấn, Ticket SLA 4 mức ưu tiên & Reopen, Bảo hành theo Serial + Đổi mới Serial lưu vết. |
 | Phase 12 | Marketing & Attribution | Hoàn tất | 100% | Chiến dịch Marketing, quản lý thành viên & opt-out, Attribution chống đếm trùng (>100%), tính CPL/CPA/ROI bằng `bcmath`. |
 | Phase 13 | Targets, Reports & Dashboard | Hoàn tất | 100% | `BusinessReportService`, Dashboard kinh doanh số liệu thật 100%, Trung tâm Báo cáo `/reports`, Mục tiêu KPI `/targets`. |
-| Phase 14 | Automation & Custom Fields | Hoàn tất | 100% | Đã triển khai `2026_12_02_000014_create_automation_and_customization_tables` (6 bảng), `WorkflowEngineService` (không `eval`, chống vòng lặp bằng `idempotency_key`), `ApprovalEngineService` (duyệt đa cấp tuần tự), `CustomFieldService` (chặn ghi đè trường tài chính lõi), giao diện `/automation`; 55/55 PHPUnit tests pass (617 assertions). |
-| Phase 15–19 | Import/Export & API -> Production | Chưa bắt đầu | 0% | Phụ thuộc các Phase trước theo `DEVELOPMENT_PLAN.md`. |
+| Phase 14 | Automation & Custom Fields | Hoàn tất | 100% | `WorkflowEngineService` (không `eval`, chống lặp), `ApprovalEngineService` đa cấp, `CustomFieldService` (bảo vệ trường tài chính lõi). |
+| Phase 15–19 | Data I/O, Webhook, Extended, PWA & Production | Hoàn tất | 100% | `SafeCsvExportService` (chống Formula Injection + UTF-8 BOM), `CsvImportService` (lọc trùng & batch log), `WebhookDispatcherService` (HMAC-SHA256 + idempotency), Dự án bán hàng & Đối tác/NCC, PWA (`manifest.webmanifest` + `sw.js`), Endpoint `/health`, Security Headers; 56/56 PHPUnit tests pass (640 assertions). |
