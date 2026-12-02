@@ -36,7 +36,7 @@
     </div>
 
     <x-crm.data-table
-        :paginator="$quotations"
+        :rows="$quotations"
         :search="$search"
         searchPlaceholder="Tìm mã báo giá, tiêu đề, tên khách hàng..."
         :sortBy="$sortBy"

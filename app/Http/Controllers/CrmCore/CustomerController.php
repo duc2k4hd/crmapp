@@ -171,6 +171,7 @@ class CustomerController extends Controller
             'noteEntries.creator',
             'opportunities.stage',
             'quotations',
+            'orders',
             'activities.assignee',
         ]);
 
@@ -184,11 +185,12 @@ class CustomerController extends Controller
 
         $activeTab = (string) $request->query('tab', 'overview');
 
+        $validOrders = $customer->orders->where('order_status', '!=', 'cancelled');
         $kpis = [
             'sales_amount' => AppFormatter::money(0),
             'collected_amount' => AppFormatter::money(0),
             'receivable_balance' => AppFormatter::money(0),
-            'orders_count' => 0,
+            'orders_count' => $validOrders->count(),
         ];
 
         return view('crm.customers.show', [

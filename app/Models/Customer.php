@@ -105,6 +105,16 @@ class Customer extends Model
         return $this->hasMany(Quotation::class)->orderByDesc('quotation_date')->orderByDesc('id');
     }
 
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class)->orderByDesc('order_date')->orderByDesc('id');
+    }
+
+    public function contracts(): HasMany
+    {
+        return $this->hasMany(Contract::class)->orderByDesc('id');
+    }
+
     public function activities(): MorphToMany
     {
         return $this->morphToMany(Activity::class, 'relatable', 'activity_relations')->orderByDesc('created_at');

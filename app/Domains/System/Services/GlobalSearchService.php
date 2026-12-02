@@ -4,11 +4,13 @@ namespace App\Domains\System\Services;
 
 use App\Models\AuditLog;
 use App\Models\Contact;
+use App\Models\Contract;
 use App\Models\Customer;
 use App\Models\Department;
 use App\Models\Lead;
 use App\Models\LeadPool;
 use App\Models\Opportunity;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\Quotation;
 use App\Models\User;
@@ -122,6 +124,49 @@ class GlobalSearchService
                 'subtitle' => $item->customer_name_snapshot.' · '.AppFormatter::money($item->grand_total),
                 'url' => route('quotations.show', $item),
                 'badge' => 'Báo giá',
+            ])->all();
+        }
+
+        $orders = Order::query()
+            ->where(function ($builder) use ($safeLike, $asciiLike): void {
+                $builder->where('code', 'like', $safeLike)
+                    ->orWhere('customer_po', 'like', $safeLike)
+                    ->orWhere('title', 'like', $safeLike)
+                    ->orWhere('customer_name_snapshot', 'like', $safeLike)
+                    ->orWhere('search_text_ascii', 'like', $asciiLike);
+            })
+            ->orderByDesc('id')
+            ->limit(5)
+            ->get(['id', 'code', 'title', 'customer_name_snapshot', 'grand_total']);
+
+        if ($orders->isNotEmpty()) {
+            $groups['Đơn Hàng'] = $orders->map(fn (Order $item): array => [
+                'id' => 'order-'.$item->id,
+                'title' => $item->code.' — '.$item->title,
+                'subtitle' => $item->customer_name_snapshot.' · '.AppFormatter::money($item->grand_total),
+                'url' => route('orders.show', $item),
+                'badge' => 'Đơn hàng',
+            ])->all();
+        }
+
+        $contracts = Contract::query()
+            ->where(function ($builder) use ($safeLike, $asciiLike): void {
+                $builder->where('code', 'like', $safeLike)
+                    ->orWhere('contract_number', 'like', $safeLike)
+                    ->orWhere('title', 'like', $safeLike)
+                    ->orWhere('search_text_ascii', 'like', $asciiLike);
+            })
+            ->orderByDesc('id')
+            ->limit(5)
+            ->get(['id', 'code', 'contract_number', 'title', 'total_value']);
+
+        if ($contracts->isNotEmpty()) {
+            $groups['Hợp Đồng'] = $contracts->map(fn (Contract $item): array => [
+                'id' => 'contract-'.$item->id,
+                'title' => $item->contract_number.' — '.$item->title,
+                'subtitle' => $item->code.' · '.AppFormatter::money($item->total_value),
+                'url' => route('contracts.show', $item),
+                'badge' => 'Hợp đồng',
             ])->all();
         }
 

@@ -50,8 +50,8 @@
                 <a href="{{ route('quotations.create', ['customer_id' => $customer->id]) }}" class="h-8 px-3 rounded border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[13px] font-medium inline-flex items-center">
                     + Báo Giá
                 </a>
-                <a href="{{ route('contacts.create', ['customer_id' => $customer->id]) }}" class="h-8 px-3 rounded bg-[#2563EB] hover:bg-[#3B82F6] text-white text-[13px] font-medium inline-flex items-center">
-                    + Liên Hệ
+                <a href="{{ route('orders.create', ['customer_id' => $customer->id]) }}" class="h-8 px-3 rounded bg-[#2563EB] hover:bg-[#3B82F6] text-white text-[13px] font-medium inline-flex items-center">
+                    + Đơn Hàng
                 </a>
             </div>
         </div>
@@ -258,6 +258,28 @@
                         </div>
                     @empty
                         <div class="py-6 text-center text-[#64748B]">Chưa có báo giá nào của khách hàng này.</div>
+                    @endforelse
+                </div>
+            @elseif ($activeTab === 'orders')
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-[14px] font-semibold">Đơn Hàng ({{ $customer->orders->count() }})</h2>
+                    <a href="{{ route('orders.create', ['customer_id' => $customer->id]) }}" class="h-8 px-3 rounded bg-[#2563EB] text-white text-[12.5px] font-medium inline-flex items-center">+ Tạo Đơn Hàng</a>
+                </div>
+                <div class="divide-y divide-[#E2E8F0] text-[13px]">
+                    @forelse ($customer->orders as $ord)
+                        <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <a href="{{ route('orders.show', $ord) }}" class="font-medium text-[#2563EB] hover:underline">{{ $ord->code }} — {{ $ord->title }}</a>
+                                <div class="text-[12px] text-[#64748B]">
+                                    Ngày đặt: {{ AppFormatter::date($ord->order_date) }} · Đơn: {{ $ord->order_status }} · Giao: {{ $ord->delivery_status }} · TT: {{ $ord->payment_status }}
+                                </div>
+                            </div>
+                            <div class="text-right tabular-nums font-semibold">
+                                {{ AppFormatter::money($ord->grand_total, $ord->currency_code) }}
+                            </div>
+                        </div>
+                    @empty
+                        <div class="py-6 text-center text-[#64748B]">Chưa có đơn hàng nào của khách hàng này.</div>
                     @endforelse
                 </div>
             @elseif ($activeTab === 'activities')

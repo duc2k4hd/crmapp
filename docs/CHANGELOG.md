@@ -1,5 +1,14 @@
 # Lịch Sử Thay Đổi (`CHANGELOG.md`)
 
+## [0.7.0-phase6] - 02/12/2026
+### Đã hoàn thành (Phase 6 — Order & Contract)
+- Tạo migration `2026_12_02_000006_create_order_and_contract_tables.php` (`contracts`, `contract_amendments`, `orders`, `order_lines`, `quotation_order_allocations`, `contract_orders`) và 5 Models tương ứng.
+- Triển khai Đơn hàng với 7 trục trạng thái độc lập (`order_status`, `approval_status`, `sales_status`, `delivery_status`, `invoice_status`, `payment_status`, `return_status`), `SaveOrderAction` (`PricingEngine` server-side + khóa chỉnh sửa khi đã xác nhận hoặc đã đề nghị/ghi doanh số), và `OrderLifecycleService` (xác nhận, thực hiện, hoàn tất, hủy đơn có kiểm tra ràng buộc chéo).
+- Triển khai `ConvertQuotationToOrderAction` chuyển đổi toàn phần/từng phần từ Báo giá sang nhiều Đơn hàng với `lockForUpdate()` trên dòng báo giá chống race condition vượt số lượng, tự cập nhật `converted` khi đủ và giải phóng allocation khi hủy đơn.
+- Triển khai `ContractLifecycleService` & `ContractProgressService` (tạo/sửa hợp đồng, xác nhận ký kết, thêm phụ lục cộng dồn giá trị & gia hạn, gắn nhiều đơn hàng, tính tỷ lệ thực hiện `%` bằng `bcmath`, thanh lý, chấm dứt).
+- Tích hợp Đơn hàng & Hợp đồng vào Sidebar, Customer 360 (KPI `orders_count`, nút `+ Đơn Hàng`, Tab `Đơn Hàng`), Chi tiết Báo giá (nút `Chuyển Thành Đơn Hàng`) và Global Search; đồng thời sửa đồng bộ prop `:rows` trên `<x-crm.data-table>` cho Báo giá/Đơn hàng/Hợp đồng.
+- Pass 40/40 PHPUnit tests (347 assertions), Laravel Pint và Vite build.
+
 ## [0.6.0-phase5] - 02/12/2026
 ### Đã hoàn thành (Phase 5 — Quotation / Báo giá)
 - Tạo migration `2026_12_02_000005_create_quotation_tables.php` (`quotations`, `quotation_revisions`, `quotation_lines`) và 3 Models tương ứng, liên kết ngược từ `Customer` và `Opportunity`.

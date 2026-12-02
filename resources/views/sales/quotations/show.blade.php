@@ -69,6 +69,11 @@
                 <a href="{{ route('quotations.print', $quotation) }}" target="_blank" class="h-8 px-3 rounded border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[13px] inline-flex items-center">
                     In / Xuất PDF
                 </a>
+                @if (! in_array($quotation->lifecycle_status, ['cancelled', 'expired', 'rejected_by_customer'], true))
+                    <a href="{{ route('quotations.convert-order.create', $quotation) }}" class="h-8 px-3 rounded bg-[#2563EB] hover:bg-[#3B82F6] text-white text-[13px] font-medium inline-flex items-center">
+                        Chuyển Thành Đơn Hàng
+                    </a>
+                @endif
 
                 @if (in_array($quotation->approval_status, ['not_submitted', 'rejected', 'withdrawn'], true))
                     <form method="POST" action="{{ route('quotations.submit-approval', $quotation) }}">
@@ -202,11 +207,11 @@
                             <td class="px-3 py-2 text-right tabular-nums">{{ rtrim(rtrim(number_format((float) $line->quantity, 4, '.', ''), '0'), '.') }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ AppFormatter::money($line->unit_price, $quotation->currency_code) }}</td>
                             <td class="px-3 py-2 text-right tabular-nums text-[#DC2626]">
-                                {{ AppFormatter::money($line->line_discount_amount, $quotation->currency_code) }}
+                                {{ AppFormatter::money($line->line_discount, $quotation->currency_code) }}
                             </td>
                             <td class="px-3 py-2 text-right tabular-nums">
                                 @if ($line->tax_type === 'taxable')
-                                    {{ number_format((float) $line->tax_rate, 0) }}% ({{ AppFormatter::money($line->tax_amount, $quotation->currency_code) }})
+                                    {{ number_format((float) $line->tax_rate, 0) }}% ({{ AppFormatter::money($line->line_tax, $quotation->currency_code) }})
                                 @else
                                     {{ $line->tax_type === 'exempt' ? 'Miễn thuế' : 'KCT' }}
                                 @endif

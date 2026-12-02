@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'quotation_id', 'quotation_revision_id', 'sort_order', 'product_id',
@@ -54,5 +55,24 @@ class QuotationLine extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function orderAllocations(): HasMany
+    {
+        return $this->hasMany(QuotationOrderAllocation::class);
+    }
+
+    public function activeAllocatedQty(): string
+    {
+        $sum = $this->orderAllocations()->where('status', 'active')->sum('allocated_qty');
+
+        return number_format((float) $sum, 4, '.', '');
+    }
+
+    public function remainingQtyToConvert(): string
+    {
+        $remaining = bcsub((string) $this->quantity, $this->activeAllocatedQty(), 4);
+
+        return bccomp($remaining, '0', 4) > 0 ? $remaining : '0.0000';
     }
 }

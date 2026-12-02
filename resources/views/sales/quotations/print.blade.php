@@ -113,7 +113,7 @@
                         <td class="border border-[#E2E8F0] px-2 py-1.5 text-center">{{ $line->unit_name_snapshot }}</td>
                         <td class="border border-[#E2E8F0] px-2 py-1.5 text-right tabular-nums">{{ rtrim(rtrim(number_format((float) $line->quantity, 4, '.', ''), '0'), '.') }}</td>
                         <td class="border border-[#E2E8F0] px-2 py-1.5 text-right tabular-nums">{{ AppFormatter::money($line->unit_price, $quotation->currency_code) }}</td>
-                        <td class="border border-[#E2E8F0] px-2 py-1.5 text-right tabular-nums">{{ AppFormatter::money($line->line_discount_amount, $quotation->currency_code) }}</td>
+                        <td class="border border-[#E2E8F0] px-2 py-1.5 text-right tabular-nums">{{ AppFormatter::money($line->line_discount, $quotation->currency_code) }}</td>
                         <td class="border border-[#E2E8F0] px-2 py-1.5 text-right tabular-nums">{{ $line->tax_type === 'taxable' ? number_format((float) $line->tax_rate, 0).'%' : '—' }}</td>
                         <td class="border border-[#E2E8F0] px-2 py-1.5 text-right tabular-nums font-semibold">{{ AppFormatter::money($line->line_total, $quotation->currency_code) }}</td>
                     </tr>

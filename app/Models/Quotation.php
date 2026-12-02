@@ -90,4 +90,14 @@ class Quotation extends Model
         return $this->hasMany(QuotationLine::class, 'quotation_revision_id', 'current_revision_id')
             ->orderBy('sort_order');
     }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class)->orderByDesc('id');
+    }
+
+    public function orderAllocations(): HasMany
+    {
+        return $this->hasMany(QuotationOrderAllocation::class);
+    }
 }

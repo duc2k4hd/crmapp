@@ -17,9 +17,12 @@ use App\Http\Controllers\Pricing\PricePolicyController;
 use App\Http\Controllers\Pricing\ProductController;
 use App\Http\Controllers\Pricing\PromotionController;
 use App\Http\Controllers\ProtectedFileController;
+use App\Http\Controllers\Sales\ContractController;
 use App\Http\Controllers\Sales\OpportunityController;
+use App\Http\Controllers\Sales\OrderController;
 use App\Http\Controllers\Sales\PublicQuotationShareController;
 use App\Http\Controllers\Sales\QuotationController;
+use App\Http\Controllers\Sales\QuotationConversionController;
 use App\Http\Controllers\Sales\SalesPipelineController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
@@ -111,6 +114,23 @@ Route::middleware(['auth', 'crm.active', 'crm.2fa'])->group(function (): void {
     Route::post('/quotations/{quotation}/share-link', [QuotationController::class, 'createShareLink'])->name('quotations.share-link.create');
     Route::delete('/quotations/{quotation}/share-link', [QuotationController::class, 'revokeShareLink'])->name('quotations.share-link.revoke');
     Route::get('/quotations/{quotation}/print', [QuotationController::class, 'print'])->name('quotations.print');
+    Route::get('/quotations/{quotation}/convert-order', [QuotationConversionController::class, 'create'])->name('quotations.convert-order.create');
+    Route::post('/quotations/{quotation}/convert-order', [QuotationConversionController::class, 'store'])->name('quotations.convert-order.store');
+
+    // Orders & Contracts (Phase 6)
+    Route::resource('orders', OrderController::class)->except(['destroy']);
+    Route::post('/orders/{order}/confirm', [OrderController::class, 'confirm'])->name('orders.confirm');
+    Route::post('/orders/{order}/process', [OrderController::class, 'process'])->name('orders.process');
+    Route::post('/orders/{order}/complete', [OrderController::class, 'complete'])->name('orders.complete');
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::get('/orders/{order}/print', [OrderController::class, 'print'])->name('orders.print');
+
+    Route::resource('contracts', ContractController::class)->except(['destroy']);
+    Route::post('/contracts/{contract}/sign', [ContractController::class, 'sign'])->name('contracts.sign');
+    Route::post('/contracts/{contract}/liquidate', [ContractController::class, 'liquidate'])->name('contracts.liquidate');
+    Route::post('/contracts/{contract}/terminate', [ContractController::class, 'terminate'])->name('contracts.terminate');
+    Route::post('/contracts/{contract}/amendments', [ContractController::class, 'storeAmendment'])->name('contracts.amendments.store');
+    Route::post('/contracts/{contract}/link-order', [ContractController::class, 'linkOrder'])->name('contracts.link-order');
 
     // Quản trị & Hệ thống
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
