@@ -76,8 +76,9 @@
                         {{ $customer->name }}
                     </a>
                     @if ($customer->phone || $customer->tax_code)
+                        @php($displayPhone = $customer->phone ? \App\Domains\System\Services\DataScopeService::maskPhone($customer->phone, auth()->user()) : null)
                         <div class="text-[11.5px] text-[#64748B]">
-                            {{ implode(' · ', array_filter([$customer->phone, $customer->tax_code ? 'MST: '.$customer->tax_code : null])) }}
+                            {{ implode(' · ', array_filter([$displayPhone, $customer->tax_code ? 'MST: '.$customer->tax_code : null])) }}
                         </div>
                     @endif
                 </td>
@@ -99,7 +100,7 @@
                         <span class="text-[11.5px] font-medium {{ $statusClass }}">{{ $statusText }}</span>
                     </div>
                     <div class="text-[12px] text-[#64748B]">
-                        {{ $customer->code }} · {{ $customer->phone ?? 'Chưa có SĐT' }}
+                        {{ $customer->code }} · {{ $customer->phone ? \App\Domains\System\Services\DataScopeService::maskPhone($customer->phone, auth()->user()) : 'Chưa có SĐT' }}
                     </div>
                 </a>
             @endforeach

@@ -6,6 +6,7 @@ use App\Domains\Sales\Actions\SaveQuotationAction;
 use App\Domains\Sales\Services\QuotationLifecycleService;
 use App\Domains\Sales\Services\QuotationRevisionDiffService;
 use App\Domains\System\Services\AppSettingsService;
+use App\Domains\System\Services\DataScopeService;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Opportunity;
@@ -25,6 +26,7 @@ class QuotationController extends Controller
         private readonly QuotationLifecycleService $lifecycleService,
         private readonly QuotationRevisionDiffService $diffService,
         private readonly AppSettingsService $settingsService,
+        private readonly DataScopeService $dataScope,
     ) {}
 
     public function index(Request $request): View
@@ -39,7 +41,10 @@ class QuotationController extends Controller
             $sortBy = 'id';
         }
 
-        $query = Quotation::query()->with(['customer', 'owner']);
+        $query = $this->dataScope->applyScope(
+            Quotation::query()->with(['customer', 'owner']),
+            $request->user()
+        );
 
         if ($search !== '') {
             $safeLike = '%'.addcslashes($search, '%_\\').'%';
@@ -117,6 +122,8 @@ class QuotationController extends Controller
 
     public function show(Request $request, Quotation $quotation): View
     {
+        $this->dataScope->authorizeRecord($request->user(), $quotation);
+
         $quotation->load([
             'customer',
             'contact',
@@ -147,8 +154,10 @@ class QuotationController extends Controller
         ]);
     }
 
-    public function edit(Quotation $quotation): View
+    public function edit(Request $request, Quotation $quotation): View
     {
+        $this->dataScope->authorizeRecord($request->user(), $quotation);
+
         $quotation->load(['currentLines']);
 
         $initialLines = $quotation->currentLines->map(fn ($line): array => [
@@ -180,6 +189,8 @@ class QuotationController extends Controller
 
     public function update(Request $request, Quotation $quotation): RedirectResponse
     {
+        $this->dataScope->authorizeRecord($request->user(), $quotation);
+
         $validated = $this->validateRequest($request);
         /** @var User $actor */
         $actor = $request->user();

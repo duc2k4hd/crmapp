@@ -35,3 +35,10 @@
 - **Ngày:** 02/12/2026
 - **Trạng thái:** Đã phê duyệt (Phase 0)
 - **Quyết định:** Cấu hình Vite xuất build ra `public/assets/build` để toàn bộ tài nguyên tĩnh phục vụ trình duyệt nằm tập trung trong `/public/assets/`. File nhạy cảm đặt trong `/storage/app/public/protected/` hoặc private disk và phục vụ qua controller xác thực quyền, không symlink công khai.
+
+## ADR-007: Phân Quyền 2 Lớp (RBAC + Data Scope) & Chống Rò Rỉ Dữ Liệu (DLP) Cho Đội Nhóm
+- **Ngày:** 02/12/2026
+- **Trạng thái:** Đã phê duyệt (Mở rộng Đội nhóm)
+- **Bối cảnh:** Khi triển khai cho đội nhóm bán hàng, cần một tài khoản Toàn Quyền (`super_admin`) quản trị toàn bộ hệ thống và các vai trò nhân viên tách biệt hoàn toàn, ngăn nhân viên xem trộm dữ liệu đồng nghiệp (IDOR) hoặc xuất hàng loạt dữ liệu khách hàng ra ngoài (DLP).
+- **Quyết định:** Triển khai hệ thống `roles`, `permissions`, `role_permissions` kết hợp cột `data_scope` (`all` / `department` / `own`), `can_export_data`, `mask_contact_info` và `users.role_id`, `users.must_change_password`. Mọi route kiểm tra cứng qua middleware `crm.permission`; mọi truy vấn dữ liệu lõi đi qua `DataScopeService`; mọi lần xuất CSV hoặc truy cập trái phép đều ghi `AuditLog`.
+- **Hệ quả:** Tách biệt tuyệt đối Quản trị và Nhân viên; chống leo thang đặc quyền, chống khóa Super Admin gốc; tốc độ kiểm tra quyền tối ưu nhờ cache danh sách quyền theo `role_id` và tự hủy cache khi cập nhật vai trò.

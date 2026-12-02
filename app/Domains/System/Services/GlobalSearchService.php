@@ -21,6 +21,8 @@ use App\Support\AppFormatter;
 
 class GlobalSearchService
 {
+    public function __construct(private readonly DataScopeService $dataScope) {}
+
     /**
      * @return array<string, list<array{id: string, title: string, subtitle: string, url: string, badge: string}>>
      */
@@ -38,33 +40,37 @@ class GlobalSearchService
 
         $groups = [];
 
-        $shortcuts = $this->searchModuleShortcuts($asciiKeyword);
+        $shortcuts = $this->searchModuleShortcuts($asciiKeyword, $user);
         if ($shortcuts !== []) {
             $groups['Phân Hệ & Chức Năng'] = $shortcuts;
         }
 
-        $customers = Customer::query()
-            ->whereNull('merged_into_id')
-            ->where(function ($builder) use ($safeLike, $asciiLike, $normalizedPhone): void {
-                $builder->where('code', 'like', $safeLike)
-                    ->orWhere('name', 'like', $safeLike)
-                    ->orWhere('tax_code', 'like', $safeLike)
-                    ->orWhere('search_text_ascii', 'like', $asciiLike);
-                if ($normalizedPhone) {
-                    $builder->orWhere('normalized_phone', 'like', '%'.$normalizedPhone.'%');
-                }
-            })
-            ->limit(6)
-            ->get(['id', 'code', 'name', 'phone', 'tax_code', 'status']);
+        if ($user->hasAnyPermission(['customers.view', 'customers.manage'])) {
+            $customers = $this->dataScope->applyScope(
+                Customer::query()->whereNull('merged_into_id'),
+                $user
+            )
+                ->where(function ($builder) use ($safeLike, $asciiLike, $normalizedPhone): void {
+                    $builder->where('code', 'like', $safeLike)
+                        ->orWhere('name', 'like', $safeLike)
+                        ->orWhere('tax_code', 'like', $safeLike)
+                        ->orWhere('search_text_ascii', 'like', $asciiLike);
+                    if ($normalizedPhone) {
+                        $builder->orWhere('normalized_phone', 'like', '%'.$normalizedPhone.'%');
+                    }
+                })
+                ->limit(6)
+                ->get(['id', 'code', 'name', 'phone', 'tax_code', 'status']);
 
-        if ($customers->isNotEmpty()) {
-            $groups['Khách Hàng'] = $customers->map(fn (Customer $item): array => [
-                'id' => 'customer-'.$item->id,
-                'title' => $item->name,
-                'subtitle' => implode(' · ', array_filter([$item->code, $item->phone, $item->tax_code])),
-                'url' => route('customers.show', $item),
-                'badge' => 'Khách hàng',
-            ])->all();
+            if ($customers->isNotEmpty()) {
+                $groups['Khách Hàng'] = $customers->map(fn (Customer $item): array => [
+                    'id' => 'customer-'.$item->id,
+                    'title' => $item->name,
+                    'subtitle' => implode(' · ', array_filter([$item->code, DataScopeService::maskPhone($item->phone, $user), $item->tax_code])),
+                    'url' => route('customers.show', $item),
+                    'badge' => 'Khách hàng',
+                ])->all();
+            }
         }
 
         $contacts = Contact::query()
@@ -109,47 +115,51 @@ class GlobalSearchService
             ])->all();
         }
 
-        $quotations = Quotation::query()
-            ->where(function ($builder) use ($safeLike, $asciiLike): void {
-                $builder->where('code', 'like', $safeLike)
-                    ->orWhere('title', 'like', $safeLike)
-                    ->orWhere('customer_name_snapshot', 'like', $safeLike)
-                    ->orWhere('search_text_ascii', 'like', $asciiLike);
-            })
-            ->orderByDesc('id')
-            ->limit(5)
-            ->get(['id', 'code', 'title', 'customer_name_snapshot', 'grand_total']);
+        if ($user->hasAnyPermission(['quotations.manage', 'quotations.approve'])) {
+            $quotations = $this->dataScope->applyScope(Quotation::query(), $user)
+                ->where(function ($builder) use ($safeLike, $asciiLike): void {
+                    $builder->where('code', 'like', $safeLike)
+                        ->orWhere('title', 'like', $safeLike)
+                        ->orWhere('customer_name_snapshot', 'like', $safeLike)
+                        ->orWhere('search_text_ascii', 'like', $asciiLike);
+                })
+                ->orderByDesc('id')
+                ->limit(5)
+                ->get(['id', 'code', 'title', 'customer_name_snapshot', 'grand_total']);
 
-        if ($quotations->isNotEmpty()) {
-            $groups['Báo Giá'] = $quotations->map(fn (Quotation $item): array => [
-                'id' => 'quote-'.$item->id,
-                'title' => $item->code.' — '.$item->title,
-                'subtitle' => $item->customer_name_snapshot.' · '.AppFormatter::money($item->grand_total),
-                'url' => route('quotations.show', $item),
-                'badge' => 'Báo giá',
-            ])->all();
+            if ($quotations->isNotEmpty()) {
+                $groups['Báo Giá'] = $quotations->map(fn (Quotation $item): array => [
+                    'id' => 'quote-'.$item->id,
+                    'title' => $item->code.' — '.$item->title,
+                    'subtitle' => $item->customer_name_snapshot.' · '.AppFormatter::money($item->grand_total),
+                    'url' => route('quotations.show', $item),
+                    'badge' => 'Báo giá',
+                ])->all();
+            }
         }
 
-        $orders = Order::query()
-            ->where(function ($builder) use ($safeLike, $asciiLike): void {
-                $builder->where('code', 'like', $safeLike)
-                    ->orWhere('customer_po', 'like', $safeLike)
-                    ->orWhere('title', 'like', $safeLike)
-                    ->orWhere('customer_name_snapshot', 'like', $safeLike)
-                    ->orWhere('search_text_ascii', 'like', $asciiLike);
-            })
-            ->orderByDesc('id')
-            ->limit(5)
-            ->get(['id', 'code', 'title', 'customer_name_snapshot', 'grand_total']);
+        if ($user->hasAnyPermission(['orders.view', 'orders.manage'])) {
+            $orders = $this->dataScope->applyScope(Order::query(), $user)
+                ->where(function ($builder) use ($safeLike, $asciiLike): void {
+                    $builder->where('code', 'like', $safeLike)
+                        ->orWhere('customer_po', 'like', $safeLike)
+                        ->orWhere('title', 'like', $safeLike)
+                        ->orWhere('customer_name_snapshot', 'like', $safeLike)
+                        ->orWhere('search_text_ascii', 'like', $asciiLike);
+                })
+                ->orderByDesc('id')
+                ->limit(5)
+                ->get(['id', 'code', 'title', 'customer_name_snapshot', 'grand_total']);
 
-        if ($orders->isNotEmpty()) {
-            $groups['Đơn Hàng'] = $orders->map(fn (Order $item): array => [
-                'id' => 'order-'.$item->id,
-                'title' => $item->code.' — '.$item->title,
-                'subtitle' => $item->customer_name_snapshot.' · '.AppFormatter::money($item->grand_total),
-                'url' => route('orders.show', $item),
-                'badge' => 'Đơn hàng',
-            ])->all();
+            if ($orders->isNotEmpty()) {
+                $groups['Đơn Hàng'] = $orders->map(fn (Order $item): array => [
+                    'id' => 'order-'.$item->id,
+                    'title' => $item->code.' — '.$item->title,
+                    'subtitle' => $item->customer_name_snapshot.' · '.AppFormatter::money($item->grand_total),
+                    'url' => route('orders.show', $item),
+                    'badge' => 'Đơn hàng',
+                ])->all();
+            }
         }
 
         $contracts = Contract::query()
@@ -333,23 +343,25 @@ class GlobalSearchService
             ])->all();
         }
 
-        $audits = AuditLog::query()
-            ->where(function ($builder) use ($safeLike): void {
-                $builder->where('action', 'like', $safeLike)
-                    ->orWhere('correlation_id', 'like', $safeLike);
-            })
-            ->orderByDesc('id')
-            ->limit(4)
-            ->get(['id', 'action', 'source', 'created_at']);
+        if ($user->hasPermission('admin.audit')) {
+            $audits = AuditLog::query()
+                ->where(function ($builder) use ($safeLike): void {
+                    $builder->where('action', 'like', $safeLike)
+                        ->orWhere('correlation_id', 'like', $safeLike);
+                })
+                ->orderByDesc('id')
+                ->limit(4)
+                ->get(['id', 'action', 'source', 'created_at']);
 
-        if ($audits->isNotEmpty()) {
-            $groups['Nhật Ký Hệ Thống'] = $audits->map(fn (AuditLog $log): array => [
-                'id' => 'audit-'.$log->id,
-                'title' => $log->action,
-                'subtitle' => AppFormatter::datetime($log->created_at).' · '.$log->source,
-                'url' => route('audit-logs.index', ['search' => $log->action]),
-                'badge' => 'Audit',
-            ])->all();
+            if ($audits->isNotEmpty()) {
+                $groups['Nhật Ký Hệ Thống'] = $audits->map(fn (AuditLog $log): array => [
+                    'id' => 'audit-'.$log->id,
+                    'title' => $log->action,
+                    'subtitle' => AppFormatter::datetime($log->created_at).' · '.$log->source,
+                    'url' => route('audit-logs.index', ['search' => $log->action]),
+                    'badge' => 'Audit',
+                ])->all();
+            }
         }
 
         return $groups;
@@ -358,47 +370,53 @@ class GlobalSearchService
     /**
      * @return list<array{id: string, title: string, subtitle: string, url: string, badge: string}>
      */
-    private function searchModuleShortcuts(string $asciiKeyword): array
+    private function searchModuleShortcuts(string $asciiKeyword, User $user): array
     {
         $catalog = [
-            ['title' => 'Tổng Quan Kinh Doanh', 'keywords' => 'tong quan dashboard kpi', 'url' => route('dashboard'), 'badge' => 'Bàn làm việc'],
-            ['title' => 'Công Việc Hôm Nay', 'keywords' => 'cong viec task hoat dong activity', 'url' => route('tasks.index'), 'badge' => 'Bàn làm việc'],
-            ['title' => 'Lịch Làm Việc', 'keywords' => 'lich lam viec calendar', 'url' => route('calendar.index'), 'badge' => 'Bàn làm việc'],
-            ['title' => 'Quản Lý Ao Cơ Hội', 'keywords' => 'ao co hoi lead pool tiep nhan', 'url' => route('lead-pools.index'), 'badge' => 'Khách hàng'],
-            ['title' => 'Quản Lý Tiềm Năng', 'keywords' => 'tiem nang lead chuyen doi', 'url' => route('leads.index'), 'badge' => 'Khách hàng'],
-            ['title' => 'Quản Lý Khách Hàng', 'keywords' => 'khach hang customer 360', 'url' => route('customers.index'), 'badge' => 'Khách hàng'],
-            ['title' => 'Quản Lý Liên Hệ', 'keywords' => 'lien he contact', 'url' => route('contacts.index'), 'badge' => 'Khách hàng'],
-            ['title' => 'Cơ Hội Bán Hàng & Kanban', 'keywords' => 'co hoi opportunity kanban pipeline', 'url' => route('opportunities.kanban'), 'badge' => 'Bán hàng'],
-            ['title' => 'Quản Lý Báo Giá', 'keywords' => 'bao gia quotation', 'url' => route('quotations.index'), 'badge' => 'Bán hàng'],
-            ['title' => 'Quản Lý Đơn Hàng', 'keywords' => 'don hang order', 'url' => route('orders.index'), 'badge' => 'Bán hàng'],
-            ['title' => 'Quản Lý Hợp Đồng', 'keywords' => 'hop dong contract phu luc', 'url' => route('contracts.index'), 'badge' => 'Bán hàng'],
-            ['title' => 'Ghi Nhận Doanh Số', 'keywords' => 'ghi nhan doanh so recognition ledger', 'url' => route('sales-recognitions.index'), 'badge' => 'Bán hàng'],
-            ['title' => 'Danh Mục Hàng Hóa', 'keywords' => 'hang hoa san pham product sku', 'url' => route('products.index'), 'badge' => 'Hàng hóa'],
-            ['title' => 'Chính Sách Giá', 'keywords' => 'chinh sach gia price policy', 'url' => route('price-policies.index'), 'badge' => 'Hàng hóa'],
-            ['title' => 'Chương Trình Khuyến Mại', 'keywords' => 'khuyen mai promotion', 'url' => route('promotions.index'), 'badge' => 'Hàng hóa'],
-            ['title' => 'Kho & Tồn Kho', 'keywords' => 'kho ton kho inventory warehouse', 'url' => route('inventory.index'), 'badge' => 'Kho'],
-            ['title' => 'Giao Hàng', 'keywords' => 'giao hang delivery xuat kho', 'url' => route('deliveries.index'), 'badge' => 'Kho'],
-            ['title' => 'Yêu Cầu Mua Hàng', 'keywords' => 'yeu cau mua hang purchase request', 'url' => route('purchase-requests.index'), 'badge' => 'Kho'],
-            ['title' => 'Quản Lý Hóa Đơn', 'keywords' => 'hoa don invoice vat', 'url' => route('invoices.index'), 'badge' => 'Tài chính'],
-            ['title' => 'Thanh Toán & Phân Bổ', 'keywords' => 'thanh toan phieu thu payment', 'url' => route('payments.index'), 'badge' => 'Tài chính'],
-            ['title' => 'Công Nợ & Tuổi Nợ', 'keywords' => 'cong no tuoi no receivable aging', 'url' => route('receivables.index'), 'badge' => 'Tài chính'],
-            ['title' => 'Trả Lại Hàng Bán', 'keywords' => 'tra hang sales return', 'url' => route('sales-returns.index'), 'badge' => 'Tài chính'],
-            ['title' => 'Thẻ Chăm Sóc & Tư Vấn', 'keywords' => 'cham soc tu van care card', 'url' => route('care-cards.index'), 'badge' => 'CSKH'],
-            ['title' => 'Hỗ Trợ / Ticket SLA', 'keywords' => 'ho tro ticket sla khieu nai', 'url' => route('support-tickets.index'), 'badge' => 'CSKH'],
-            ['title' => 'Bảo Hành & Serial', 'keywords' => 'bao hanh serial warranty', 'url' => route('warranties.index'), 'badge' => 'CSKH'],
-            ['title' => 'Chiến Dịch Marketing', 'keywords' => 'chien dich marketing campaign roi', 'url' => route('campaigns.index'), 'badge' => 'Marketing'],
-            ['title' => 'Báo Cáo Kinh Doanh', 'keywords' => 'bao cao report doanh thu', 'url' => route('reports.index'), 'badge' => 'Báo cáo'],
-            ['title' => 'Mục Tiêu KPI', 'keywords' => 'muc tieu kpi target', 'url' => route('targets.index'), 'badge' => 'Báo cáo'],
-            ['title' => 'Tự Động Hóa & Tùy Biến', 'keywords' => 'tu dong hoa workflow approval custom field', 'url' => route('automation.index'), 'badge' => 'Quản trị'],
-            ['title' => 'Dữ Liệu & Tích Hợp', 'keywords' => 'du lieu tich hop csv import export webhook du an doi tac', 'url' => route('integrations.index'), 'badge' => 'Quản trị'],
-            ['title' => 'Cài Đặt Hệ Thống', 'keywords' => 'cai dat settings doanh nghiep ma chung tu', 'url' => route('settings.index'), 'badge' => 'Quản trị'],
-            ['title' => 'Bảo Mật Tài Khoản & 2FA', 'keywords' => 'bao mat 2fa mat khau phien dang nhap security', 'url' => route('security.index'), 'badge' => 'Bảo mật'],
-            ['title' => 'Nhật Ký Hệ Thống', 'keywords' => 'nhat ky audit log lich su', 'url' => route('audit-logs.index'), 'badge' => 'Quản trị'],
-            ['title' => 'Trung Tâm Thông Báo', 'keywords' => 'thong bao notifications', 'url' => route('notifications.index'), 'badge' => 'Hệ thống'],
+            ['title' => 'Tổng Quan Kinh Doanh', 'keywords' => 'tong quan dashboard kpi', 'url' => route('dashboard'), 'badge' => 'Bàn làm việc', 'perm' => null],
+            ['title' => 'Công Việc Hôm Nay', 'keywords' => 'cong viec task hoat dong activity', 'url' => route('tasks.index'), 'badge' => 'Bàn làm việc', 'perm' => ['activities.manage']],
+            ['title' => 'Lịch Làm Việc', 'keywords' => 'lich lam viec calendar', 'url' => route('calendar.index'), 'badge' => 'Bàn làm việc', 'perm' => ['activities.manage']],
+            ['title' => 'Quản Lý Ao Cơ Hội', 'keywords' => 'ao co hoi lead pool tiep nhan', 'url' => route('lead-pools.index'), 'badge' => 'Khách hàng', 'perm' => ['lead_pools.manage']],
+            ['title' => 'Quản Lý Tiềm Năng', 'keywords' => 'tiem nang lead chuyen doi', 'url' => route('leads.index'), 'badge' => 'Khách hàng', 'perm' => ['leads.manage']],
+            ['title' => 'Quản Lý Khách Hàng', 'keywords' => 'khach hang customer 360', 'url' => route('customers.index'), 'badge' => 'Khách hàng', 'perm' => ['customers.view', 'customers.manage']],
+            ['title' => 'Quản Lý Liên Hệ', 'keywords' => 'lien he contact', 'url' => route('contacts.index'), 'badge' => 'Khách hàng', 'perm' => ['customers.view', 'customers.manage']],
+            ['title' => 'Cơ Hội Bán Hàng & Kanban', 'keywords' => 'co hoi opportunity kanban pipeline', 'url' => route('opportunities.kanban'), 'badge' => 'Bán hàng', 'perm' => ['opportunities.manage']],
+            ['title' => 'Quản Lý Báo Giá', 'keywords' => 'bao gia quotation', 'url' => route('quotations.index'), 'badge' => 'Bán hàng', 'perm' => ['quotations.manage', 'quotations.approve']],
+            ['title' => 'Quản Lý Đơn Hàng', 'keywords' => 'don hang order', 'url' => route('orders.index'), 'badge' => 'Bán hàng', 'perm' => ['orders.view', 'orders.manage']],
+            ['title' => 'Quản Lý Hợp Đồng', 'keywords' => 'hop dong contract phu luc', 'url' => route('contracts.index'), 'badge' => 'Bán hàng', 'perm' => ['orders.view', 'orders.manage']],
+            ['title' => 'Ghi Nhận Doanh Số', 'keywords' => 'ghi nhan doanh so recognition ledger', 'url' => route('sales-recognitions.index'), 'badge' => 'Bán hàng', 'perm' => ['sales_recognition.request', 'sales_recognition.approve']],
+            ['title' => 'Danh Mục Hàng Hóa', 'keywords' => 'hang hoa san pham product sku', 'url' => route('products.index'), 'badge' => 'Hàng hóa', 'perm' => ['products.view', 'products.manage']],
+            ['title' => 'Chính Sách Giá', 'keywords' => 'chinh sach gia price policy', 'url' => route('price-policies.index'), 'badge' => 'Hàng hóa', 'perm' => ['products.view', 'products.manage']],
+            ['title' => 'Chương Trình Khuyến Mại', 'keywords' => 'khuyen mai promotion', 'url' => route('promotions.index'), 'badge' => 'Hàng hóa', 'perm' => ['products.view', 'products.manage']],
+            ['title' => 'Kho & Tồn Kho', 'keywords' => 'kho ton kho inventory warehouse', 'url' => route('inventory.index'), 'badge' => 'Kho', 'perm' => ['inventory.manage']],
+            ['title' => 'Giao Hàng', 'keywords' => 'giao hang delivery xuat kho', 'url' => route('deliveries.index'), 'badge' => 'Kho', 'perm' => ['inventory.manage']],
+            ['title' => 'Yêu Cầu Mua Hàng', 'keywords' => 'yeu cau mua hang purchase request', 'url' => route('purchase-requests.index'), 'badge' => 'Kho', 'perm' => ['inventory.manage']],
+            ['title' => 'Quản Lý Hóa Đơn', 'keywords' => 'hoa don invoice vat', 'url' => route('invoices.index'), 'badge' => 'Tài chính', 'perm' => ['finance.view', 'finance.manage']],
+            ['title' => 'Thanh Toán & Phân Bổ', 'keywords' => 'thanh toan phieu thu payment', 'url' => route('payments.index'), 'badge' => 'Tài chính', 'perm' => ['finance.view', 'finance.manage']],
+            ['title' => 'Công Nợ & Tuổi Nợ', 'keywords' => 'cong no tuoi no receivable aging', 'url' => route('receivables.index'), 'badge' => 'Tài chính', 'perm' => ['finance.view', 'finance.manage']],
+            ['title' => 'Trả Lại Hàng Bán', 'keywords' => 'tra hang sales return', 'url' => route('sales-returns.index'), 'badge' => 'Tài chính', 'perm' => ['finance.view', 'finance.manage', 'inventory.manage', 'orders.manage']],
+            ['title' => 'Thẻ Chăm Sóc & Tư Vấn', 'keywords' => 'cham soc tu van care card', 'url' => route('care-cards.index'), 'badge' => 'CSKH', 'perm' => ['care.manage']],
+            ['title' => 'Hỗ Trợ / Ticket SLA', 'keywords' => 'ho tro ticket sla khieu nai', 'url' => route('support-tickets.index'), 'badge' => 'CSKH', 'perm' => ['care.manage']],
+            ['title' => 'Bảo Hành & Serial', 'keywords' => 'bao hanh serial warranty', 'url' => route('warranties.index'), 'badge' => 'CSKH', 'perm' => ['care.manage']],
+            ['title' => 'Chiến Dịch Marketing', 'keywords' => 'chien dich marketing campaign roi', 'url' => route('campaigns.index'), 'badge' => 'Marketing', 'perm' => ['marketing.manage']],
+            ['title' => 'Báo Cáo Kinh Doanh', 'keywords' => 'bao cao report doanh thu', 'url' => route('reports.index'), 'badge' => 'Báo cáo', 'perm' => ['reports.view']],
+            ['title' => 'Mục Tiêu KPI', 'keywords' => 'muc tieu kpi target', 'url' => route('targets.index'), 'badge' => 'Báo cáo', 'perm' => ['targets.manage']],
+            ['title' => 'Nhân Sự & Phòng Ban', 'keywords' => 'nhan su phong ban user team doi nhom', 'url' => route('admin.users.index'), 'badge' => 'Quản trị', 'perm' => ['admin.users']],
+            ['title' => 'Vai Trò & Phân Quyền', 'keywords' => 'vai tro phan quyen role permission rbac dlp', 'url' => route('admin.roles.index'), 'badge' => 'Quản trị', 'perm' => ['admin.roles']],
+            ['title' => 'Tự Động Hóa & Tùy Biến', 'keywords' => 'tu dong hoa workflow approval custom field', 'url' => route('automation.index'), 'badge' => 'Quản trị', 'perm' => ['admin.automation']],
+            ['title' => 'Dữ Liệu & Tích Hợp', 'keywords' => 'du lieu tich hop csv import export webhook du an doi tac', 'url' => route('integrations.index'), 'badge' => 'Quản trị', 'perm' => ['admin.integrations', 'data.export', 'data.import']],
+            ['title' => 'Cài Đặt Hệ Thống', 'keywords' => 'cai dat settings doanh nghiep ma chung tu', 'url' => route('settings.index'), 'badge' => 'Quản trị', 'perm' => ['admin.settings']],
+            ['title' => 'Bảo Mật Tài Khoản & 2FA', 'keywords' => 'bao mat 2fa mat khau phien dang nhap security', 'url' => route('security.index'), 'badge' => 'Bảo mật', 'perm' => null],
+            ['title' => 'Nhật Ký Hệ Thống', 'keywords' => 'nhat ky audit log lich su', 'url' => route('audit-logs.index'), 'badge' => 'Quản trị', 'perm' => ['admin.audit']],
+            ['title' => 'Trung Tâm Thông Báo', 'keywords' => 'thong bao notifications', 'url' => route('notifications.index'), 'badge' => 'Hệ thống', 'perm' => null],
         ];
 
         $matches = [];
         foreach ($catalog as $index => $item) {
+            if ($item['perm'] !== null && ! $user->hasAnyPermission($item['perm'])) {
+                continue;
+            }
+
             $titleAscii = AppFormatter::toAsciiSearchText($item['title']);
             if (str_contains($titleAscii, $asciiKeyword) || str_contains($item['keywords'], $asciiKeyword)) {
                 $matches[] = [

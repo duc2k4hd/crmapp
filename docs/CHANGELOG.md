@@ -1,5 +1,13 @@
 # Lịch Sử Thay Đổi (`CHANGELOG.md`)
 
+## [1.1.0-rbac-dlp] - 02/12/2026
+### Đã hoàn thành (Phân Quyền Đội Nhóm RBAC 2 Lớp & Chống Rò Rỉ Dữ Liệu DLP — ADR-007)
+- Tạo migration `2026_12_02_000016_create_rbac_and_team_security_tables.php` (`roles`, `permissions`, `role_permissions` và bổ sung `role_id`, `must_change_password`, `locked_reason`, `locked_at` trên `users`).
+- Xây dựng `RbacSeeder` khởi tạo 31 quyền chi tiết theo phân hệ và 6 vai trò chuẩn (`super_admin`, `sales_manager`, `sales_rep`, `accountant`, `warehouse`, `cskh`) có cache quyền theo `role_id` (tự động xóa cache khi sửa vai trò).
+- Triển khai lớp bảo vệ 2 tầng: Middleware `crm.permission` (`EnsureHasPermission`) chặn cứng vượt quyền ở tầng Route (403 + ghi `AuditLog` `security.access_denied`) và `DataScopeService` lọc phạm vi `all`/`department`/`own` chống IDOR trên Khách hàng, Báo giá, Đơn hàng, Tìm kiếm `Ctrl+K` (403 + ghi `security.idor_blocked`).
+- Bổ sung cơ chế chống tung dữ liệu ra ngoài (DLP): chặn xuất CSV với vai trò không được bật `can_export_data` + `data.export`, ghi log `dlp.csv_exported` mỗi lần xuất, che SĐT/Email chống chụp màn hình hàng loạt (`mask_contact_info`), bắt buộc đổi mật khẩu lần đầu (`must_change_password`), và khóa tài khoản kèm đá văng toàn bộ phiên đăng nhập tức thì.
+- Xây dựng 2 màn hình Quản trị chỉ dành cho Toàn Quyền: Nhân Sự & Phòng Ban (`/admin/users`) và Ma Trận Vai Trò & Phân Quyền (`/admin/roles`); tự động ẩn mục không có quyền trên Sidebar, Mobile Drawer và `Ctrl+K`.
+
 ## [1.0.1-polish] - 02/12/2026
 ### Hoàn thiện hậu kiểm & nâng cấp trải nghiệm toàn hệ thống
 - Bổ sung `InventorySeeder` vào `DatabaseSeeder` để quá trình khởi tạo mới (`migrate --seed`) tự động tạo sẵn `KHO-CHINH` và `KHO-CACHLY`.

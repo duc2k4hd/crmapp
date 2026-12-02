@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Domains\Integration\Services\CsvImportService;
 use App\Domains\Integration\Services\SafeCsvExportService;
+use App\Domains\System\Services\AuditLoggerService;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\ImportBatch;
@@ -22,6 +23,7 @@ class IntegrationAndDataController extends Controller
     public function __construct(
         private readonly SafeCsvExportService $exportService,
         private readonly CsvImportService $importService,
+        private readonly AuditLoggerService $auditLogger,
     ) {}
 
     public function index(): View
@@ -36,13 +38,22 @@ class IntegrationAndDataController extends Controller
         ]);
     }
 
-    public function exportCustomers(): Response
+    public function exportCustomers(Request $request): Response
     {
         $rows = Customer::query()
             ->whereNull('merged_into_id')
             ->orderBy('code')
             ->get(['code', 'name', 'tax_code', 'phone', 'email', 'status'])
             ->map(fn (Customer $c): array => [$c->code, $c->name, $c->tax_code, $c->phone, $c->email, $c->status]);
+
+        $this->auditLogger->log(
+            action: 'dlp.csv_exported',
+            entity: $request->user(),
+            oldValues: null,
+            newValues: ['dataset' => 'customers', 'row_count' => $rows->count()],
+            actor: $request->user(),
+            request: $request,
+        );
 
         $csv = $this->exportService->buildCsv(['Mã KH', 'Tên Khách Hàng', 'MST', 'Điện Thoại', 'Email', 'Trạng Thái'], $rows);
 
@@ -53,12 +64,21 @@ class IntegrationAndDataController extends Controller
         ]);
     }
 
-    public function exportOrders(): Response
+    public function exportOrders(Request $request): Response
     {
         $rows = Order::query()
             ->orderByDesc('id')
             ->get(['code', 'order_date', 'customer_name_snapshot', 'grand_total', 'order_status', 'payment_status'])
             ->map(fn (Order $o): array => [$o->code, $o->order_date?->toDateString(), $o->customer_name_snapshot, $o->grand_total, $o->order_status, $o->payment_status]);
+
+        $this->auditLogger->log(
+            action: 'dlp.csv_exported',
+            entity: $request->user(),
+            oldValues: null,
+            newValues: ['dataset' => 'orders', 'row_count' => $rows->count()],
+            actor: $request->user(),
+            request: $request,
+        );
 
         $csv = $this->exportService->buildCsv(['Mã Đơn', 'Ngày Đặt', 'Khách Hàng', 'Tổng Tiền', 'TT Đơn', 'TT Thanh Toán'], $rows);
 

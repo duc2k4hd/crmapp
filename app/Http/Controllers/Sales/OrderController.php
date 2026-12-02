@@ -6,6 +6,7 @@ use App\Domains\Sales\Actions\SaveOrderAction;
 use App\Domains\Sales\Services\OrderLifecycleService;
 use App\Domains\SalesRecognition\Services\SalesRecognitionService;
 use App\Domains\System\Services\AppSettingsService;
+use App\Domains\System\Services\DataScopeService;
 use App\Http\Controllers\Controller;
 use App\Models\Contract;
 use App\Models\Customer;
@@ -26,6 +27,7 @@ class OrderController extends Controller
         private readonly OrderLifecycleService $lifecycleService,
         private readonly SalesRecognitionService $salesRecognitionService,
         private readonly AppSettingsService $settingsService,
+        private readonly DataScopeService $dataScope,
     ) {}
 
     public function index(Request $request): View
@@ -41,7 +43,10 @@ class OrderController extends Controller
             $sortBy = 'id';
         }
 
-        $query = Order::query()->with(['customer', 'owner']);
+        $query = $this->dataScope->applyScope(
+            Order::query()->with(['customer', 'owner']),
+            $request->user()
+        );
 
         if ($search !== '') {
             $safeLike = '%'.addcslashes($search, '%_\\').'%';
@@ -115,8 +120,10 @@ class OrderController extends Controller
             ->with('status', "Đã tạo Đơn hàng {$order->code}.");
     }
 
-    public function show(Order $order): View
+    public function show(Request $request, Order $order): View
     {
+        $this->dataScope->authorizeRecord($request->user(), $order);
+
         $order->load([
             'customer', 'contact', 'quotation', 'opportunity', 'contract', 'contracts', 'owner', 'lines',
             'salesRecognitionRequests', 'salesRecognitionEntries.allocations.user', 'salesRecognitionReversals',
@@ -131,8 +138,10 @@ class OrderController extends Controller
         ]);
     }
 
-    public function edit(Order $order): View|RedirectResponse
+    public function edit(Request $request, Order $order): View|RedirectResponse
     {
+        $this->dataScope->authorizeRecord($request->user(), $order);
+
         if (! $order->isEditable()) {
             return redirect()->route('orders.show', $order)
                 ->withErrors(['order_status' => 'Đơn hàng đã xác nhận hoặc đã phát sinh doanh số nên không thể chỉnh sửa.']);
@@ -169,6 +178,8 @@ class OrderController extends Controller
 
     public function update(Request $request, Order $order): RedirectResponse
     {
+        $this->dataScope->authorizeRecord($request->user(), $order);
+
         $validated = $this->validateRequest($request);
         /** @var User $actor */
         $actor = $request->user();
@@ -208,8 +219,10 @@ class OrderController extends Controller
         return back()->with('status', "Đã hủy Đơn hàng {$order->code}.");
     }
 
-    public function print(Order $order): View
+    public function print(Request $request, Order $order): View
     {
+        $this->dataScope->authorizeRecord($request->user(), $order);
+
         $order->load(['customer', 'contact', 'owner', 'lines']);
 
         return view('sales.orders.print', [

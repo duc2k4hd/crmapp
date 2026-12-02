@@ -1,8 +1,8 @@
 # Tiến Độ Triển Khai Dự Án (`PROGRESS.md`)
 
 - **Cập nhật lần cuối:** 02/12/2026
-- **Phase đang thực hiện:** Phase 15–19 — Import/Export an toàn, Webhook HMAC, Extended CRM, PWA & Production Readiness (`Đã hoàn tất toàn bộ 19 Phase`)
-- **Trạng thái hệ thống:** Sẵn sàng nghiệm thu và triển khai Production cho `https://crmapp.id.vn` (`58/58 PHPUnit tests pass · 692 assertions · 0 failed` — đã kiểm chứng smoke test 100% 46 màn hình chính).
+- **Phase đang thực hiện:** Hoàn tất 19 Phase + Mở rộng Phân Quyền Đội Nhóm 2 Lớp (RBAC + Data Scope + DLP) (`[1.1.0-rbac-dlp]`)
+- **Trạng thái hệ thống:** Sẵn sàng nghiệm thu và triển khai Production cho `https://crmapp.id.vn` (`59/59 PHPUnit tests pass` — bao gồm kiểm thử bảo mật chống IDOR, DLP và smoke test 48 màn hình chính).
 
 ---
 

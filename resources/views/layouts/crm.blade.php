@@ -10,78 +10,98 @@
     $sidebarCollapsedDefault = (bool) ($userSetting?->sidebar_collapsed ?? false);
     $unreadNotifications = $user ? $user->unreadNotifications()->count() : 0;
 
-    $navGroups = [
+    $rawNavGroups = [
         [
             'label' => 'Bàn Làm Việc',
             'items' => [
                 ['label' => 'Tổng Quan', 'route' => 'dashboard', 'icon' => 'layout-dashboard', 'active' => request()->routeIs('dashboard')],
-                ['label' => 'Công Việc Hôm Nay', 'route' => 'tasks.index', 'icon' => 'check', 'active' => request()->routeIs('tasks.*', 'activities.*')],
-                ['label' => 'Lịch Làm Việc', 'route' => 'calendar.index', 'icon' => 'history', 'active' => request()->routeIs('calendar.*')],
+                ['label' => 'Công Việc Hôm Nay', 'route' => 'tasks.index', 'icon' => 'check', 'active' => request()->routeIs('tasks.*', 'activities.*'), 'perm' => ['activities.manage']],
+                ['label' => 'Lịch Làm Việc', 'route' => 'calendar.index', 'icon' => 'history', 'active' => request()->routeIs('calendar.*'), 'perm' => ['activities.manage']],
                 ['label' => 'Thông Báo', 'route' => 'notifications.index', 'icon' => 'bell', 'active' => request()->routeIs('notifications.*'), 'badge' => $unreadNotifications > 0 ? $unreadNotifications : null],
             ],
         ],
         [
             'label' => 'Khách Hàng & Bán Hàng',
             'items' => [
-                ['label' => 'Ao Cơ Hội', 'route' => 'lead-pools.index', 'icon' => 'users', 'active' => request()->routeIs('lead-pools.*')],
-                ['label' => 'Tiềm Năng', 'route' => 'leads.index', 'icon' => 'users', 'active' => request()->routeIs('leads.*')],
-                ['label' => 'Khách Hàng', 'route' => 'customers.index', 'icon' => 'users', 'active' => request()->routeIs('customers.*')],
-                ['label' => 'Liên Hệ', 'route' => 'contacts.index', 'icon' => 'users', 'active' => request()->routeIs('contacts.*')],
-                ['label' => 'Cơ Hội', 'route' => 'opportunities.index', 'icon' => 'briefcase', 'active' => request()->routeIs('opportunities.*')],
-                ['label' => 'Báo Giá', 'route' => 'quotations.index', 'icon' => 'file-text', 'active' => request()->routeIs('quotations.*')],
-                ['label' => 'Đơn Hàng', 'route' => 'orders.index', 'icon' => 'shopping-cart', 'active' => request()->routeIs('orders.*')],
-                ['label' => 'Hợp Đồng', 'route' => 'contracts.index', 'icon' => 'file-text', 'active' => request()->routeIs('contracts.*')],
-                ['label' => 'Ghi Nhận Doanh Số', 'route' => 'sales-recognitions.index', 'icon' => 'check', 'active' => request()->routeIs('sales-recognitions.*')],
+                ['label' => 'Ao Cơ Hội', 'route' => 'lead-pools.index', 'icon' => 'users', 'active' => request()->routeIs('lead-pools.*'), 'perm' => ['lead_pools.manage']],
+                ['label' => 'Tiềm Năng', 'route' => 'leads.index', 'icon' => 'users', 'active' => request()->routeIs('leads.*'), 'perm' => ['leads.manage']],
+                ['label' => 'Khách Hàng', 'route' => 'customers.index', 'icon' => 'users', 'active' => request()->routeIs('customers.*'), 'perm' => ['customers.view', 'customers.manage']],
+                ['label' => 'Liên Hệ', 'route' => 'contacts.index', 'icon' => 'users', 'active' => request()->routeIs('contacts.*'), 'perm' => ['customers.view', 'customers.manage']],
+                ['label' => 'Cơ Hội', 'route' => 'opportunities.index', 'icon' => 'briefcase', 'active' => request()->routeIs('opportunities.*'), 'perm' => ['opportunities.manage']],
+                ['label' => 'Báo Giá', 'route' => 'quotations.index', 'icon' => 'file-text', 'active' => request()->routeIs('quotations.*'), 'perm' => ['quotations.manage', 'quotations.approve']],
+                ['label' => 'Đơn Hàng', 'route' => 'orders.index', 'icon' => 'shopping-cart', 'active' => request()->routeIs('orders.*'), 'perm' => ['orders.view', 'orders.manage']],
+                ['label' => 'Hợp Đồng', 'route' => 'contracts.index', 'icon' => 'file-text', 'active' => request()->routeIs('contracts.*'), 'perm' => ['orders.view', 'orders.manage']],
+                ['label' => 'Ghi Nhận Doanh Số', 'route' => 'sales-recognitions.index', 'icon' => 'check', 'active' => request()->routeIs('sales-recognitions.*'), 'perm' => ['sales_recognition.request', 'sales_recognition.approve']],
             ],
         ],
         [
             'label' => 'Hàng Hóa & Kho',
             'items' => [
-                ['label' => 'Hàng Hóa', 'route' => 'products.index', 'icon' => 'package', 'active' => request()->routeIs('products.*')],
-                ['label' => 'Chính Sách Giá', 'route' => 'price-policies.index', 'icon' => 'file-text', 'active' => request()->routeIs('price-policies.*')],
-                ['label' => 'Khuyến Mại', 'route' => 'promotions.index', 'icon' => 'file-text', 'active' => request()->routeIs('promotions.*')],
-                ['label' => 'Kho & Tồn Kho', 'route' => 'inventory.index', 'icon' => 'package', 'active' => request()->routeIs('inventory.*')],
-                ['label' => 'Giao Hàng', 'route' => 'deliveries.index', 'icon' => 'shopping-cart', 'active' => request()->routeIs('deliveries.*')],
-                ['label' => 'Yêu Cầu Mua Hàng', 'route' => 'purchase-requests.index', 'icon' => 'file-text', 'active' => request()->routeIs('purchase-requests.*')],
+                ['label' => 'Hàng Hóa', 'route' => 'products.index', 'icon' => 'package', 'active' => request()->routeIs('products.*'), 'perm' => ['products.view', 'products.manage']],
+                ['label' => 'Chính Sách Giá', 'route' => 'price-policies.index', 'icon' => 'file-text', 'active' => request()->routeIs('price-policies.*'), 'perm' => ['products.view', 'products.manage']],
+                ['label' => 'Khuyến Mại', 'route' => 'promotions.index', 'icon' => 'file-text', 'active' => request()->routeIs('promotions.*'), 'perm' => ['products.view', 'products.manage']],
+                ['label' => 'Kho & Tồn Kho', 'route' => 'inventory.index', 'icon' => 'package', 'active' => request()->routeIs('inventory.*'), 'perm' => ['inventory.manage']],
+                ['label' => 'Giao Hàng', 'route' => 'deliveries.index', 'icon' => 'shopping-cart', 'active' => request()->routeIs('deliveries.*'), 'perm' => ['inventory.manage']],
+                ['label' => 'Yêu Cầu Mua Hàng', 'route' => 'purchase-requests.index', 'icon' => 'file-text', 'active' => request()->routeIs('purchase-requests.*'), 'perm' => ['inventory.manage']],
             ],
         ],
         [
             'label' => 'Tài Chính & Công Nợ',
             'items' => [
-                ['label' => 'Hóa Đơn', 'route' => 'invoices.index', 'icon' => 'file-text', 'active' => request()->routeIs('invoices.*')],
-                ['label' => 'Thanh Toán', 'route' => 'payments.index', 'icon' => 'check', 'active' => request()->routeIs('payments.*')],
-                ['label' => 'Công Nợ & Tuổi Nợ', 'route' => 'receivables.index', 'icon' => 'history', 'active' => request()->routeIs('receivables.*')],
-                ['label' => 'Trả Lại Hàng Bán', 'route' => 'sales-returns.index', 'icon' => 'history', 'active' => request()->routeIs('sales-returns.*')],
+                ['label' => 'Hóa Đơn', 'route' => 'invoices.index', 'icon' => 'file-text', 'active' => request()->routeIs('invoices.*'), 'perm' => ['finance.view', 'finance.manage']],
+                ['label' => 'Thanh Toán', 'route' => 'payments.index', 'icon' => 'check', 'active' => request()->routeIs('payments.*'), 'perm' => ['finance.view', 'finance.manage']],
+                ['label' => 'Công Nợ & Tuổi Nợ', 'route' => 'receivables.index', 'icon' => 'history', 'active' => request()->routeIs('receivables.*'), 'perm' => ['finance.view', 'finance.manage']],
+                ['label' => 'Trả Lại Hàng Bán', 'route' => 'sales-returns.index', 'icon' => 'history', 'active' => request()->routeIs('sales-returns.*'), 'perm' => ['finance.view', 'finance.manage', 'inventory.manage', 'orders.manage']],
             ],
         ],
         [
             'label' => 'Chăm Sóc Khách Hàng',
             'items' => [
-                ['label' => 'Thẻ Chăm Sóc & Tư Vấn', 'route' => 'care-cards.index', 'icon' => 'users', 'active' => request()->routeIs('care-cards.*')],
-                ['label' => 'Hỗ Trợ / Ticket', 'route' => 'support-tickets.index', 'icon' => 'bell', 'active' => request()->routeIs('support-tickets.*')],
-                ['label' => 'Bảo Hành & Serial', 'route' => 'warranties.index', 'icon' => 'shield-check', 'active' => request()->routeIs('warranties.*')],
-                ['label' => 'Chiến Dịch Marketing', 'route' => 'campaigns.index', 'icon' => 'briefcase', 'active' => request()->routeIs('campaigns.*')],
+                ['label' => 'Thẻ Chăm Sóc & Tư Vấn', 'route' => 'care-cards.index', 'icon' => 'users', 'active' => request()->routeIs('care-cards.*'), 'perm' => ['care.manage']],
+                ['label' => 'Hỗ Trợ / Ticket', 'route' => 'support-tickets.index', 'icon' => 'bell', 'active' => request()->routeIs('support-tickets.*'), 'perm' => ['care.manage']],
+                ['label' => 'Bảo Hành & Serial', 'route' => 'warranties.index', 'icon' => 'shield-check', 'active' => request()->routeIs('warranties.*'), 'perm' => ['care.manage']],
+                ['label' => 'Chiến Dịch Marketing', 'route' => 'campaigns.index', 'icon' => 'briefcase', 'active' => request()->routeIs('campaigns.*'), 'perm' => ['marketing.manage']],
             ],
         ],
         [
             'label' => 'Báo Cáo & KPI',
             'items' => [
-                ['label' => 'Báo Cáo Kinh Doanh', 'route' => 'reports.index', 'icon' => 'layout-dashboard', 'active' => request()->routeIs('reports.*')],
-                ['label' => 'Mục Tiêu KPI', 'route' => 'targets.index', 'icon' => 'check', 'active' => request()->routeIs('targets.*')],
+                ['label' => 'Báo Cáo Kinh Doanh', 'route' => 'reports.index', 'icon' => 'layout-dashboard', 'active' => request()->routeIs('reports.*'), 'perm' => ['reports.view']],
+                ['label' => 'Mục Tiêu KPI', 'route' => 'targets.index', 'icon' => 'check', 'active' => request()->routeIs('targets.*'), 'perm' => ['targets.manage']],
             ],
         ],
         [
             'label' => 'Quản Trị Hệ Thống',
             'items' => [
-                ['label' => 'Quy Trình Bán Hàng', 'route' => 'pipelines.index', 'icon' => 'briefcase', 'active' => request()->routeIs('pipelines.*')],
-                ['label' => 'Tự Động Hóa & Tùy Biến', 'route' => 'automation.index', 'icon' => 'settings', 'active' => request()->routeIs('automation.*')],
-                ['label' => 'Dữ Liệu & Tích Hợp', 'route' => 'integrations.index', 'icon' => 'package', 'active' => request()->routeIs('integrations.*')],
-                ['label' => 'Nhật Ký Hệ Thống', 'route' => 'audit-logs.index', 'icon' => 'history', 'active' => request()->routeIs('audit-logs.*')],
+                ['label' => 'Nhân Sự & Phòng Ban', 'route' => 'admin.users.index', 'icon' => 'users', 'active' => request()->routeIs('admin.users.*'), 'perm' => ['admin.users']],
+                ['label' => 'Vai Trò & Phân Quyền', 'route' => 'admin.roles.index', 'icon' => 'shield-check', 'active' => request()->routeIs('admin.roles.*'), 'perm' => ['admin.roles']],
+                ['label' => 'Quy Trình Bán Hàng', 'route' => 'pipelines.index', 'icon' => 'briefcase', 'active' => request()->routeIs('pipelines.*'), 'perm' => ['admin.pipelines']],
+                ['label' => 'Tự Động Hóa & Tùy Biến', 'route' => 'automation.index', 'icon' => 'settings', 'active' => request()->routeIs('automation.*'), 'perm' => ['admin.automation']],
+                ['label' => 'Dữ Liệu & Tích Hợp', 'route' => 'integrations.index', 'icon' => 'package', 'active' => request()->routeIs('integrations.*'), 'perm' => ['admin.integrations', 'data.export', 'data.import']],
+                ['label' => 'Nhật Ký Hệ Thống', 'route' => 'audit-logs.index', 'icon' => 'history', 'active' => request()->routeIs('audit-logs.*'), 'perm' => ['admin.audit']],
                 ['label' => 'Bảo Mật & 2FA', 'route' => 'security.index', 'icon' => 'shield-check', 'active' => request()->routeIs('security.*')],
-                ['label' => 'Cài Đặt Hệ Thống', 'route' => 'settings.index', 'icon' => 'settings', 'active' => request()->routeIs('settings.*')],
+                ['label' => 'Cài Đặt Hệ Thống', 'route' => 'settings.index', 'icon' => 'settings', 'active' => request()->routeIs('settings.*'), 'perm' => ['admin.settings']],
             ],
         ],
     ];
+
+    $navGroups = [];
+    foreach ($rawNavGroups as $group) {
+        $visibleItems = array_values(array_filter($group['items'], function (array $item) use ($user): bool {
+            if (empty($item['perm'])) {
+                return true;
+            }
+
+            return $user !== null && $user->hasAnyPermission($item['perm']);
+        }));
+
+        if ($visibleItems !== []) {
+            $navGroups[] = [
+                'label' => $group['label'],
+                'items' => $visibleItems,
+            ];
+        }
+    }
 @endphp
 
 <!DOCTYPE html>

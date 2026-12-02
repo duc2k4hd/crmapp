@@ -63,6 +63,8 @@ class AllRoutesSmokeTest extends TestCase
             'targets.index',
             'automation.index',
             'integrations.index',
+            'admin.users.index',
+            'admin.roles.index',
             'audit-logs.index',
             'security.index',
             'settings.index',

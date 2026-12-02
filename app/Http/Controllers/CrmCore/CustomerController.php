@@ -7,6 +7,7 @@ use App\Domains\CrmCore\Services\DuplicateDetectionService;
 use App\Domains\Finance\Services\ReceivableService;
 use App\Domains\SalesRecognition\Services\SalesRecognitionService;
 use App\Domains\System\Services\AuditLoggerService;
+use App\Domains\System\Services\DataScopeService;
 use App\Domains\System\Services\NumberSequenceGenerator;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
@@ -28,6 +29,7 @@ class CustomerController extends Controller
         private readonly NumberSequenceGenerator $sequenceGenerator,
         private readonly DuplicateDetectionService $duplicateDetection,
         private readonly AuditLoggerService $auditLogger,
+        private readonly DataScopeService $dataScope,
     ) {}
 
     public function index(Request $request): View
@@ -42,9 +44,12 @@ class CustomerController extends Controller
             $sortBy = 'id';
         }
 
-        $query = Customer::query()
-            ->whereNull('merged_into_id')
-            ->with(['customerGroup', 'owner']);
+        $query = $this->dataScope->applyScope(
+            Customer::query()
+                ->whereNull('merged_into_id')
+                ->with(['customerGroup', 'owner']),
+            $request->user()
+        );
 
         if ($search !== '') {
             $safeLike = '%'.addcslashes($search, '%_\\').'%';
@@ -70,7 +75,10 @@ class CustomerController extends Controller
             default => null,
         };
 
-        $totalCount = Customer::query()->whereNull('merged_into_id')->count();
+        $totalCount = $this->dataScope->applyScope(
+            Customer::query()->whereNull('merged_into_id'),
+            $request->user()
+        )->count();
         $customers = $query->orderBy($sortBy, $sortDir)->paginate($perPage)->withQueryString();
 
         return view('crm.customers.index', [
@@ -162,6 +170,8 @@ class CustomerController extends Controller
             $customer = $customer->mergedInto()->firstOrFail();
         }
 
+        $this->dataScope->authorizeRecord($request->user(), $customer);
+
         $customer->load([
             'customerGroup',
             'customerType',
@@ -208,8 +218,10 @@ class CustomerController extends Controller
         ]);
     }
 
-    public function edit(Customer $customer): View
+    public function edit(Request $request, Customer $customer): View
     {
+        $this->dataScope->authorizeRecord($request->user(), $customer);
+
         return view('crm.customers.form', [
             'pageTitle' => "Chỉnh Sửa {$customer->code} | CRM App",
             'customer' => $customer,
@@ -221,6 +233,8 @@ class CustomerController extends Controller
 
     public function update(Request $request, Customer $customer): RedirectResponse
     {
+        $this->dataScope->authorizeRecord($request->user(), $customer);
+
         $validated = $this->validateCustomer($request);
         $requestVersion = (int) $request->input('version', $customer->version);
 
@@ -257,6 +271,8 @@ class CustomerController extends Controller
 
     public function storeAddress(Request $request, Customer $customer): RedirectResponse
     {
+        $this->dataScope->authorizeRecord($request->user(), $customer);
+
         $validated = $request->validate([
             'address_type' => ['required', 'in:headquarters,shipping,billing,office,factory,warehouse,other'],
             'label' => ['nullable', 'string', 'max:120'],

@@ -19,7 +19,17 @@ class EnsureUserIsActive
             $request->session()->regenerateToken();
 
             return redirect()->route('login')->withErrors([
-                'email' => 'Tài khoản của bạn đã bị vô hiệu hóa.',
+                'email' => 'Tài khoản của bạn đã bị khóa bởi Quản trị viên.',
+            ]);
+        }
+
+        if (
+            $user !== null
+            && $user->must_change_password
+            && ! $request->routeIs('security.*', 'logout', 'two-factor.*')
+        ) {
+            return redirect()->route('security.index')->withErrors([
+                'password' => 'Quản trị viên yêu cầu bạn đổi mật khẩu mới trước khi tiếp tục sử dụng hệ thống.',
             ]);
         }
 

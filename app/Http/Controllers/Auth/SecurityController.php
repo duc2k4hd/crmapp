@@ -69,6 +69,7 @@ class SecurityController extends Controller
 
         $user->forceFill([
             'password' => Hash::make($validated['password']),
+            'must_change_password' => false,
         ])->save();
 
         $this->auditLogger->log(

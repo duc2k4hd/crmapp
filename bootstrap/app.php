@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureHasPermission;
 use App\Http\Middleware\EnsureTwoFactorVerified;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\SecurityHeadersMiddleware;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'crm.active' => EnsureUserIsActive::class,
             'crm.2fa' => EnsureTwoFactorVerified::class,
+            'crm.permission' => EnsureHasPermission::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
