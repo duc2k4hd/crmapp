@@ -18,6 +18,6 @@
 16. **Công thức:** Không áp dụng.
 17. **Module phụ thuộc:** `CUSTOMER_CARE`, `CUSTOMER`, `LEAD`, `PRODUCT`, `OPPORTUNITY`, `QUOTATION`.
 18. **Edge cases:** Thẻ tư vấn mở từ Thẻ chăm sóc phải giữ liên kết truy vết 2 chiều.
-19. **Test cases:** `TC-CARE-05..06`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 11).
+19. **Test cases:** `CustomerCareTest` (`TC-CARE-05..06`).
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 11)`.
 21. **Các vấn đề đã biết:** Chưa có.

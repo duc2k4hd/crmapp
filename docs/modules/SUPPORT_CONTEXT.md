@@ -18,6 +18,6 @@
 16. **Công thức:** `first_response_sla_met = (first_responded_at <= first_response_due_at)`.
 17. **Module phụ thuộc:** `CUSTOMER`, `CONTACT`, `ORDER`, `PRODUCT`, `WARRANTY`, `SALES_RETURN`, `NOTIFICATION`, `CUSTOMER_PORTAL`.
 18. **Edge cases:** Thời gian chờ khách phản hồi (`waiting_customer`) có tạm dừng đồng hồ SLA hay không cần cấu hình tường minh trong `TicketSlaService`.
-19. **Test cases:** `TC-CARE-07..08`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 11).
+19. **Test cases:** `CustomerCareTest` (`TC-CARE-07..08`).
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 11)`.
 21. **Các vấn đề đã biết:** Chưa có.

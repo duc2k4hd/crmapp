@@ -1,5 +1,12 @@
 # Lịch Sử Thay Đổi (`CHANGELOG.md`)
 
+## [0.12.0-phase11] - 02/12/2026
+### Đã hoàn thành (Phase 11 — Customer Care: Chăm sóc, Tư vấn, Ticket SLA & Bảo hành)
+- Tạo migration `2026_12_02_000011_create_customer_care_tables.php` (6 bảng: `care_cards`, `consultation_cards`, `support_tickets`, `ticket_messages`, `warranties`, `warranty_claims`) và 6 Models tương ứng.
+- Triển khai `CustomerCareService`: Thẻ chăm sóc chống sinh trùng bằng `trigger_event_key`, Phiếu tư vấn liên kết 2 chiều, Support Ticket tự tính SLA theo mức độ ưu tiên (`urgent`/`high`/`medium`/`low`), tách bạch ghi chú nội bộ vs phản hồi khách (chỉ ghi `first_responded_at` khi phản hồi công khai, không tự đánh dấu `resolved`), mở lại ticket (`reopen_count`), và Bảo hành theo Serial + đổi mới Serial có lưu `old_serial_snapshot`.
+- Xây dựng giao diện `/care-cards`, `/support-tickets`, `/warranties` (có tra cứu nhanh theo số Serial) và thêm nhóm Chăm Sóc Khách Hàng vào Sidebar.
+- Pass 52/52 PHPUnit tests (562 assertions), Laravel Pint và Vite build.
+
 ## [0.11.0-phase10] - 02/12/2026
 ### Đã hoàn thành (Phase 10 — Sales Return & Nghiệm thu E2E 8 bước)
 - Tạo migration `2026_12_02_000010_create_sales_return_tables.php` (`sales_returns`, `sales_return_lines`, `sales_return_receipts`) và 3 Models tương ứng.

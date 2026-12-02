@@ -18,6 +18,6 @@
 16. **Công thức:** Không áp dụng.
 17. **Module phụ thuộc:** `CUSTOMER`, `ACTIVITY`, `CONSULTATION`, `OPPORTUNITY`, `WARRANTY`, `WORKFLOW`.
 18. **Edge cases:** Job kiểm tra khách 90 ngày chưa mua chạy lại nhiều lần không được tạo hàng loạt thẻ trùng cho cùng khách hàng trong cùng chu kỳ.
-19. **Test cases:** `TC-CARE-01..04`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 11).
+19. **Test cases:** `CustomerCareTest` (`TC-CARE-01..04`).
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 11)`.
 21. **Các vấn đề đã biết:** Cần đối chiếu thêm chi tiết giao diện cấu hình quy trình Thẻ chăm sóc nếu có demo MISA.

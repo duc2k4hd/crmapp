@@ -10,6 +10,9 @@ use App\Http\Controllers\CrmCore\CustomerController;
 use App\Http\Controllers\CrmCore\LeadController;
 use App\Http\Controllers\CrmCore\LeadPoolController;
 use App\Http\Controllers\CustomerCare\ActivityController;
+use App\Http\Controllers\CustomerCare\CareCardController;
+use App\Http\Controllers\CustomerCare\SupportTicketController;
+use App\Http\Controllers\CustomerCare\WarrantyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Finance\InvoiceController;
 use App\Http\Controllers\Finance\PaymentController;
@@ -189,6 +192,25 @@ Route::middleware(['auth', 'crm.active', 'crm.2fa'])->group(function (): void {
     Route::post('/sales-returns/{salesReturn}/approve', [SalesReturnController::class, 'approve'])->name('sales-returns.approve');
     Route::post('/sales-returns/{salesReturn}/receive', [SalesReturnController::class, 'receive'])->name('sales-returns.receive');
     Route::post('/sales-returns/{salesReturn}/finalize', [SalesReturnController::class, 'finalize'])->name('sales-returns.finalize');
+
+    // Customer Care: Care Cards, Consultations, Support Tickets & Warranties (Phase 11)
+    Route::get('/care-cards', [CareCardController::class, 'index'])->name('care-cards.index');
+    Route::post('/care-cards', [CareCardController::class, 'storeCareCard'])->name('care-cards.store');
+    Route::post('/care-cards/{careCard}/complete', [CareCardController::class, 'completeCareCard'])->name('care-cards.complete');
+    Route::post('/consultation-cards', [CareCardController::class, 'storeConsultation'])->name('consultation-cards.store');
+
+    Route::get('/support-tickets', [SupportTicketController::class, 'index'])->name('support-tickets.index');
+    Route::post('/support-tickets', [SupportTicketController::class, 'store'])->name('support-tickets.store');
+    Route::get('/support-tickets/{supportTicket}', [SupportTicketController::class, 'show'])->name('support-tickets.show');
+    Route::post('/support-tickets/{supportTicket}/reply', [SupportTicketController::class, 'reply'])->name('support-tickets.reply');
+    Route::post('/support-tickets/{supportTicket}/resolve', [SupportTicketController::class, 'resolve'])->name('support-tickets.resolve');
+    Route::post('/support-tickets/{supportTicket}/reopen', [SupportTicketController::class, 'reopen'])->name('support-tickets.reopen');
+
+    Route::get('/warranties', [WarrantyController::class, 'index'])->name('warranties.index');
+    Route::post('/warranties', [WarrantyController::class, 'store'])->name('warranties.store');
+    Route::get('/warranties/{warranty}', [WarrantyController::class, 'show'])->name('warranties.show');
+    Route::post('/warranties/{warranty}/claims', [WarrantyController::class, 'storeClaim'])->name('warranties.claims.store');
+    Route::post('/warranty-claims/{claim}/complete', [WarrantyController::class, 'completeClaim'])->name('warranty-claims.complete');
 
     // Quản trị & Hệ thống
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

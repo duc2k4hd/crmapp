@@ -18,6 +18,6 @@
 16. **Công thức:** `expires_at = start_date.addMonths(warranty_months)`.
 17. **Module phụ thuộc:** `CUSTOMER`, `ORDER`, `DELIVERY`, `PRODUCT`, `SUPPORT`, `SUPPLIER`, `DOCUMENT_TEMPLATE`, `CUSTOMER_PORTAL`.
 18. **Edge cases:** Một dòng đơn hàng giao 5 thiết bị có 5 serial khác nhau sinh 5 phiếu bảo hành tách biệt theo từng serial.
-19. **Test cases:** `TC-CARE-09..10`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 11).
+19. **Test cases:** `CustomerCareTest` (`TC-CARE-09..10`).
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 11)`.
 21. **Các vấn đề đã biết:** Chưa có.
