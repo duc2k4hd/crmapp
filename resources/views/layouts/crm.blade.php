@@ -21,9 +21,10 @@
         [
             'label' => 'Khách Hàng & Bán Hàng',
             'items' => [
-                ['label' => 'Ao Cơ Hội', 'phase' => 'P2', 'icon' => 'users'],
-                ['label' => 'Tiềm Năng', 'phase' => 'P2', 'icon' => 'users'],
-                ['label' => 'Khách Hàng', 'phase' => 'P2', 'icon' => 'users'],
+                ['label' => 'Ao Cơ Hội', 'route' => 'lead-pools.index', 'icon' => 'users', 'active' => request()->routeIs('lead-pools.*')],
+                ['label' => 'Tiềm Năng', 'route' => 'leads.index', 'icon' => 'users', 'active' => request()->routeIs('leads.*')],
+                ['label' => 'Khách Hàng', 'route' => 'customers.index', 'icon' => 'users', 'active' => request()->routeIs('customers.*')],
+                ['label' => 'Liên Hệ', 'route' => 'contacts.index', 'icon' => 'users', 'active' => request()->routeIs('contacts.*')],
                 ['label' => 'Cơ Hội', 'phase' => 'P3', 'icon' => 'briefcase'],
                 ['label' => 'Báo Giá', 'phase' => 'P5', 'icon' => 'file-text'],
                 ['label' => 'Đơn Hàng', 'phase' => 'P6', 'icon' => 'shopping-cart'],
@@ -272,9 +273,9 @@
         <x-crm.icon name="layout-dashboard" class="w-4 h-4" />
         <span>Tổng Quan</span>
     </a>
-    <a href="{{ route('settings.index') }}" class="flex flex-col items-center justify-center gap-0.5 text-[11px] {{ request()->routeIs('settings.*') ? 'text-[#2563EB] font-semibold' : 'text-[#64748B]' }}">
-        <x-crm.icon name="settings" class="w-4 h-4" />
-        <span>Cài Đặt</span>
+    <a href="{{ route('customers.index') }}" class="flex flex-col items-center justify-center gap-0.5 text-[11px] {{ request()->routeIs('customers.*') ? 'text-[#2563EB] font-semibold' : 'text-[#64748B]' }}">
+        <x-crm.icon name="users" class="w-4 h-4" />
+        <span>Khách Hàng</span>
     </a>
     <button type="button" @click="quickCreateOpen = true" class="flex flex-col items-center justify-center gap-0.5 text-[11px] text-[#2563EB] font-medium">
         <span class="w-8 h-8 rounded-full bg-[#2563EB] text-white flex items-center justify-center">
@@ -301,21 +302,29 @@
             </button>
         </div>
         <div class="grid grid-cols-2 gap-2 text-[13px]">
+            <a href="{{ route('leads.create') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
+                <x-crm.icon name="plus" class="w-4 h-4 text-[#2563EB]" />
+                <span>+ Tiềm Năng</span>
+            </a>
+            <a href="{{ route('customers.create') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
+                <x-crm.icon name="plus" class="w-4 h-4 text-[#2563EB]" />
+                <span>+ Khách Hàng</span>
+            </a>
+            <a href="{{ route('contacts.create') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
+                <x-crm.icon name="plus" class="w-4 h-4 text-[#2563EB]" />
+                <span>+ Liên Hệ</span>
+            </a>
+            <a href="{{ route('lead-pools.index') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
+                <x-crm.icon name="users" class="w-4 h-4 text-[#2563EB]" />
+                <span>Ao Cơ Hội</span>
+            </a>
             <a href="{{ route('audit-logs.index') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
-                <x-crm.icon name="history" class="w-4 h-4 text-[#2563EB]" />
-                <span>Nhật Ký Hệ Thống</span>
+                <x-crm.icon name="history" class="w-4 h-4 text-[#64748B]" />
+                <span>Nhật Ký</span>
             </a>
-            <a href="{{ route('security.index') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
-                <x-crm.icon name="shield-check" class="w-4 h-4 text-[#2563EB]" />
-                <span>Bảo Mật &amp; 2FA</span>
-            </a>
-            <a href="{{ route('settings.index', ['group' => 'company']) }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
-                <x-crm.icon name="settings" class="w-4 h-4 text-[#2563EB]" />
-                <span>Doanh Nghiệp</span>
-            </a>
-            <a href="{{ route('settings.index', ['group' => 'sequences']) }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
-                <x-crm.icon name="file-text" class="w-4 h-4 text-[#2563EB]" />
-                <span>Quy Tắc Sinh Mã</span>
+            <a href="{{ route('settings.index') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
+                <x-crm.icon name="settings" class="w-4 h-4 text-[#64748B]" />
+                <span>Cài Đặt</span>
             </a>
         </div>
     </div>

@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Models\Customer;
 use App\Models\Department;
+use App\Models\Lead;
+use App\Models\LeadPool;
 use App\Models\NumberSequence;
 use App\Models\User;
 use App\Support\AppFormatter;
@@ -31,7 +34,9 @@ class DashboardController extends Controller
             'overdue_receivable' => AppFormatter::money(0),
             'open_opportunities_count' => 0,
             'pipeline_value' => AppFormatter::money(0),
-            'customers_count' => 0,
+            'customers_count' => Customer::query()->whereNull('merged_into_id')->count(),
+            'leads_count' => Lead::query()->where('status', '!=', 'converted')->count(),
+            'lead_pools_pending' => LeadPool::query()->whereIn('status', ['new', 'pending'])->count(),
         ];
 
         $systemReadiness = [

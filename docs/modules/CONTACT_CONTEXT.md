@@ -19,5 +19,5 @@
 17. **Module phụ thuộc:** `CUSTOMER`, `LEAD`, `QUOTATION`, `ORDER`, `ACTIVITY`.
 18. **Edge cases:** SĐT tổng đài dùng chung của nhiều nhân viên cùng công ty không bị chặn nhầm là trùng tuyệt đối khi tạo liên hệ cùng khách hàng.
 19. **Test cases:** `TC-CONT-01..06`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 2).
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 2)` — Đã hoàn tất `contacts`, `customer_contacts`, `ContactController` (bao gồm `markResigned`), views `crm/contacts/*` và kiểm thử qua `CustomerAndContactAndMergeTest`.
 21. **Các vấn đề đã biết:** Chưa có.

@@ -19,5 +19,5 @@
 17. **Module phụ thuộc:** `LEAD`, `CONTACT`, `OPPORTUNITY`, `QUOTATION`, `ORDER`, `RECEIVABLE`, `ACTIVITY`, `AUDIT`.
 18. **Edge cases:** Sửa địa chỉ khách hàng không làm đổi địa chỉ trên đơn hàng cũ; gộp 2 khách hàng đang có công nợ và lịch sử mua hàng.
 19. **Test cases:** `TC-CUST-01..10`, `TC-DUP-01..07`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 2).
-21. **Các vấn đề đã biết:** Dữ liệu địa giới hành chính cần bảng cấu hình có phiên bản, hỗ trợ lưu địa chỉ lịch sử.
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 2)` — Đã hoàn tất `customers`, `customer_addresses`, `customer_merges`, `CustomerController` (bao gồm Customer 360 & optimistic locking `version`), `MergeCustomersAction`, views `crm/customers/*` và kiểm thử qua `CustomerAndContactAndMergeTest`.
+21. **Các vấn đề đã biết:** Các tab Cơ hội, Báo giá, Đơn hàng, Công nợ trên Customer 360 sẽ hiển thị dữ liệu thật khi hoàn thành Phase 3–9.

@@ -3,7 +3,11 @@
 namespace App\Domains\System\Services;
 
 use App\Models\AuditLog;
+use App\Models\Contact;
+use App\Models\Customer;
 use App\Models\Department;
+use App\Models\Lead;
+use App\Models\LeadPool;
 use App\Models\User;
 use App\Support\AppFormatter;
 
@@ -21,6 +25,8 @@ class GlobalSearchService
 
         $safeLike = '%'.addcslashes($trimmed, '%_\\').'%';
         $asciiKeyword = AppFormatter::toAsciiSearchText($trimmed);
+        $asciiLike = '%'.addcslashes($asciiKeyword, '%_\\').'%';
+        $normalizedPhone = AppFormatter::normalizePhone($trimmed);
 
         $groups = [];
 
@@ -29,13 +35,101 @@ class GlobalSearchService
             $groups['Phân Hệ & Chức Năng'] = $shortcuts;
         }
 
+        $customers = Customer::query()
+            ->whereNull('merged_into_id')
+            ->where(function ($builder) use ($safeLike, $asciiLike, $normalizedPhone): void {
+                $builder->where('code', 'like', $safeLike)
+                    ->orWhere('name', 'like', $safeLike)
+                    ->orWhere('tax_code', 'like', $safeLike)
+                    ->orWhere('search_text_ascii', 'like', $asciiLike);
+                if ($normalizedPhone) {
+                    $builder->orWhere('normalized_phone', 'like', '%'.$normalizedPhone.'%');
+                }
+            })
+            ->limit(6)
+            ->get(['id', 'code', 'name', 'phone', 'tax_code', 'status']);
+
+        if ($customers->isNotEmpty()) {
+            $groups['Khách Hàng'] = $customers->map(fn (Customer $item): array => [
+                'id' => 'customer-'.$item->id,
+                'title' => $item->name,
+                'subtitle' => implode(' · ', array_filter([$item->code, $item->phone, $item->tax_code])),
+                'url' => route('customers.show', $item),
+                'badge' => 'Khách hàng',
+            ])->all();
+        }
+
+        $contacts = Contact::query()
+            ->where(function ($builder) use ($safeLike, $asciiLike, $normalizedPhone): void {
+                $builder->where('code', 'like', $safeLike)
+                    ->orWhere('full_name', 'like', $safeLike)
+                    ->orWhere('search_text_ascii', 'like', $asciiLike);
+                if ($normalizedPhone) {
+                    $builder->orWhere('normalized_phone', 'like', '%'.$normalizedPhone.'%');
+                }
+            })
+            ->limit(5)
+            ->get(['id', 'code', 'full_name', 'job_title', 'phone']);
+
+        if ($contacts->isNotEmpty()) {
+            $groups['Liên Hệ'] = $contacts->map(fn (Contact $item): array => [
+                'id' => 'contact-'.$item->id,
+                'title' => $item->full_name,
+                'subtitle' => implode(' · ', array_filter([$item->code, $item->job_title, $item->phone])),
+                'url' => route('contacts.show', $item),
+                'badge' => 'Liên hệ',
+            ])->all();
+        }
+
+        $leads = Lead::query()
+            ->where(function ($builder) use ($safeLike, $asciiLike, $normalizedPhone): void {
+                $builder->where('code', 'like', $safeLike)
+                    ->orWhere('full_name', 'like', $safeLike)
+                    ->orWhere('company_name', 'like', $safeLike)
+                    ->orWhere('search_text_ascii', 'like', $asciiLike);
+                if ($normalizedPhone) {
+                    $builder->orWhere('normalized_phone', 'like', '%'.$normalizedPhone.'%');
+                }
+            })
+            ->limit(5)
+            ->get(['id', 'code', 'full_name', 'company_name', 'phone']);
+
+        if ($leads->isNotEmpty()) {
+            $groups['Tiềm Năng'] = $leads->map(fn (Lead $item): array => [
+                'id' => 'lead-'.$item->id,
+                'title' => $item->full_name,
+                'subtitle' => implode(' · ', array_filter([$item->code, $item->company_name, $item->phone])),
+                'url' => route('leads.show', $item),
+                'badge' => 'Tiềm năng',
+            ])->all();
+        }
+
+        $leadPools = LeadPool::query()
+            ->where(function ($builder) use ($safeLike, $asciiLike): void {
+                $builder->where('code', 'like', $safeLike)
+                    ->orWhere('full_name', 'like', $safeLike)
+                    ->orWhere('search_text_ascii', 'like', $asciiLike);
+            })
+            ->limit(4)
+            ->get(['id', 'code', 'full_name', 'phone']);
+
+        if ($leadPools->isNotEmpty()) {
+            $groups['Ao Cơ Hội'] = $leadPools->map(fn (LeadPool $item): array => [
+                'id' => 'pool-'.$item->id,
+                'title' => $item->full_name,
+                'subtitle' => implode(' · ', array_filter([$item->code, $item->phone])),
+                'url' => route('lead-pools.index', ['search' => $item->code]),
+                'badge' => 'Ao cơ hội',
+            ])->all();
+        }
+
         $users = User::query()
             ->where(function ($builder) use ($safeLike): void {
                 $builder->where('name', 'like', $safeLike)
                     ->orWhere('email', 'like', $safeLike)
                     ->orWhere('code', 'like', $safeLike);
             })
-            ->limit(5)
+            ->limit(4)
             ->get(['id', 'code', 'name', 'email', 'role']);
 
         if ($users->isNotEmpty()) {
@@ -53,7 +147,7 @@ class GlobalSearchService
                 $builder->where('name', 'like', $safeLike)
                     ->orWhere('code', 'like', $safeLike);
             })
-            ->limit(5)
+            ->limit(4)
             ->get(['id', 'code', 'name']);
 
         if ($departments->isNotEmpty()) {
@@ -72,7 +166,7 @@ class GlobalSearchService
                     ->orWhere('correlation_id', 'like', $safeLike);
             })
             ->orderByDesc('id')
-            ->limit(5)
+            ->limit(4)
             ->get(['id', 'action', 'source', 'created_at']);
 
         if ($audits->isNotEmpty()) {
@@ -95,6 +189,10 @@ class GlobalSearchService
     {
         $catalog = [
             ['title' => 'Tổng Quan Kinh Doanh', 'keywords' => 'tong quan dashboard kpi', 'url' => route('dashboard'), 'badge' => 'Bàn làm việc'],
+            ['title' => 'Quản Lý Ao Cơ Hội', 'keywords' => 'ao co hoi lead pool tiep nhan', 'url' => route('lead-pools.index'), 'badge' => 'Khách hàng'],
+            ['title' => 'Quản Lý Tiềm Năng', 'keywords' => 'tiem nang lead chuyen doi', 'url' => route('leads.index'), 'badge' => 'Khách hàng'],
+            ['title' => 'Quản Lý Khách Hàng', 'keywords' => 'khach hang customer 360', 'url' => route('customers.index'), 'badge' => 'Khách hàng'],
+            ['title' => 'Quản Lý Liên Hệ', 'keywords' => 'lien he contact', 'url' => route('contacts.index'), 'badge' => 'Khách hàng'],
             ['title' => 'Cài Đặt Hệ Thống', 'keywords' => 'cai dat settings doanh nghiep ma chung tu', 'url' => route('settings.index'), 'badge' => 'Quản trị'],
             ['title' => 'Bảo Mật Tài Khoản & 2FA', 'keywords' => 'bao mat 2fa mat khau phien dang nhap security', 'url' => route('security.index'), 'badge' => 'Bảo mật'],
             ['title' => 'Nhật Ký Hệ Thống', 'keywords' => 'nhat ky audit log lich su', 'url' => route('audit-logs.index'), 'badge' => 'Quản trị'],

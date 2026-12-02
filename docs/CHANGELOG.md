@@ -1,5 +1,13 @@
 # Lịch Sử Thay Đổi (`CHANGELOG.md`)
 
+## [0.3.0-phase2] - 02/12/2026
+### Đã hoàn thành (Phase 2 — CRM Core)
+- Tạo migration `2026_12_02_000002_create_crm_core_tables.php`, 12 Eloquent Models và `CrmCoreSeeder` (nguồn tiềm năng, nhóm/loại khách hàng).
+- Triển khai `DuplicateDetectionService`, `LeadScoringService`, `ClaimLeadPoolAction`, `ConvertLeadAction`, `MergeCustomersAction` (đầy đủ `DB::transaction`, `lockForUpdate()`, optimistic concurrency `version`, lưu lịch sử `lead_conversions` và `customer_merges`).
+- Triển khai giao diện & controller cho **Ao Cơ Hội** (kèm `/api/v1/lead-pools/ingest` idempotent), **Tiềm Năng** (kèm preview chuyển đổi), **Khách Hàng & Customer 360** (đa địa chỉ, ghi chú, lịch sử, gộp trùng), **Liên Hệ** (đánh dấu nghỉ việc giữ nguyên lịch sử).
+- Mở rộng `GlobalSearchService` tìm kiếm Khách hàng, Liên hệ, Tiềm năng, Ao cơ hội tiếng Việt có dấu & không dấu.
+- Pass 23/23 PHPUnit tests (164 assertions), Laravel Pint và Vite build.
+
 ## [0.2.0-phase1] - 02/12/2026
 ### Đã hoàn thành (Phase 1 — Foundation)
 - Cài đặt `livewire/livewire` (`v4.4.10`) và `@fontsource/be-vietnam-pro` (font self-hosted).

@@ -19,5 +19,5 @@
 17. **Module phụ thuộc:** `LEAD`, `CUSTOMER`, `CONTACT`, `OPPORTUNITY`, `CAMPAIGN`, `AUDIT`, `WORKFLOW`.
 18. **Edge cases:** Webhook retry gửi lại cùng payload; hai nhân viên nhấn Nhận xử lý cùng mili-giây; thiếu trường bắt buộc ở phân hệ đích khi chuyển đổi.
 19. **Test cases:** `TC-LP-01..07`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 2).
-21. **Các vấn đề đã biết:** Cần ghép trường linh hoạt khi Admin bật thêm trường bắt buộc ở Tiềm năng/Khách hàng.
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 2)` — Đã hoàn tất bảng `lead_pools`, `LeadPoolController` (Web + `/api/v1/lead-pools/ingest` idempotent), `ClaimLeadPoolAction` (`lockForUpdate()`), view `crm/lead-pools/index` và kiểm thử qua `LeadPoolAndConversionTest`.
+21. **Các vấn đề đã biết:** Cần ghép trường linh hoạt khi Admin bật thêm trường bắt buộc ở Tiềm năng/Khách hàng ở Phase 14.

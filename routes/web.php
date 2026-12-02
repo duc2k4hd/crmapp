@@ -5,6 +5,10 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\SecurityController;
 use App\Http\Controllers\Auth\TwoFactorChallengeController;
+use App\Http\Controllers\CrmCore\ContactController;
+use App\Http\Controllers\CrmCore\CustomerController;
+use App\Http\Controllers\CrmCore\LeadController;
+use App\Http\Controllers\CrmCore\LeadPoolController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\NotificationController;
@@ -34,6 +38,27 @@ Route::middleware(['auth', 'crm.active', 'crm.2fa'])->group(function (): void {
     Route::get('/', fn () => redirect()->route('dashboard'))->name('home');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    // CRM Core: Ao cơ hội, Tiềm năng, Khách hàng, Liên hệ
+    Route::get('/lead-pools', [LeadPoolController::class, 'index'])->name('lead-pools.index');
+    Route::post('/lead-pools', [LeadPoolController::class, 'store'])->name('lead-pools.store');
+    Route::post('/lead-pools/{leadPool}/claim', [LeadPoolController::class, 'claim'])->name('lead-pools.claim');
+    Route::post('/lead-pools/{leadPool}/cancel', [LeadPoolController::class, 'cancel'])->name('lead-pools.cancel');
+
+    Route::resource('leads', LeadController::class)->except(['destroy']);
+    Route::get('/leads/{lead}/convert', [LeadController::class, 'convertForm'])->name('leads.convert.form');
+    Route::post('/leads/{lead}/convert', [LeadController::class, 'convert'])->name('leads.convert');
+    Route::post('/leads/{lead}/notes', [LeadController::class, 'storeNote'])->name('leads.notes.store');
+
+    Route::get('/customers/merge', [CustomerController::class, 'mergeForm'])->name('customers.merge.form');
+    Route::post('/customers/merge', [CustomerController::class, 'merge'])->name('customers.merge');
+    Route::resource('customers', CustomerController::class)->except(['destroy']);
+    Route::post('/customers/{customer}/addresses', [CustomerController::class, 'storeAddress'])->name('customers.addresses.store');
+    Route::post('/customers/{customer}/notes', [CustomerController::class, 'storeNote'])->name('customers.notes.store');
+
+    Route::resource('contacts', ContactController::class)->only(['index', 'create', 'store', 'show']);
+    Route::post('/contacts/{contact}/customers/{customer}/resign', [ContactController::class, 'markResigned'])->name('contacts.resign');
+
+    // Quản trị & Hệ thống
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])->name('notifications.mark-all-read');
 
@@ -52,6 +77,7 @@ Route::middleware(['auth', 'crm.active', 'crm.2fa'])->group(function (): void {
     Route::put('/settings/sequences/{sequence}', [SettingsController::class, 'updateSequence'])->name('settings.sequences.update');
 
     Route::get('/api/v1/search', GlobalSearchController::class)->name('api.v1.search');
+    Route::post('/api/v1/lead-pools/ingest', [LeadPoolController::class, 'ingest'])->name('api.v1.lead-pools.ingest');
     Route::get('/files/protected/{path}', [ProtectedFileController::class, 'show'])
         ->where('path', '.*')
         ->name('files.protected');
