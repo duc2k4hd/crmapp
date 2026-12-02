@@ -2,18 +2,19 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
     /**
-     * A basic test example.
+     * Root CRM route redirects unauthenticated visitors to login and login page renders cleanly.
      */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_root_redirects_to_login_and_login_screen_returns_ok(): void
     {
-        $response = $this->get('/');
+        $this->get('/')->assertRedirect('/login');
 
-        $response->assertStatus(200);
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('Đăng Nhập Hệ Thống');
     }
 }

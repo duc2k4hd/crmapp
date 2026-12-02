@@ -19,5 +19,5 @@
 17. **Module phụ thuộc:** `LEAD`, `CUSTOMER`, `OPPORTUNITY`, `QUOTATION`, `ORDER`, `SALES_RECOGNITION`, `PAYMENT`, `RECEIVABLE`, `ACTIVITY`, `SUPPORT`, `WARRANTY`, `TARGET`.
 18. **Edge cases:** Kỳ có 0 dữ liệu hiển thị `0 ₫` hoặc empty state rõ; mẫu số bằng 0 khi tính tỷ lệ hoàn thành KPI/tỷ lệ thắng trả `0%`.
 19. **Test cases:** `TC-DASH-01..05`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Phase 1 dựng shell và khung cơ bản; Phase 13 hoàn thiện toàn bộ 24 KPI & 12 action queue).
-21. **Các vấn đề đã biết:** Cần tối ưu query bằng composite index và aggregate query để không vượt ngưỡng thời gian tải khi dữ liệu 100k–1M bản ghi.
+20. **Trạng thái phát triển:** `Đang triển khai (Khung Phase 1)` — Đã triển khai `DashboardController` và `dashboard/index.blade.php` hiển thị số liệu nền tảng thật và nhật ký gần đây; 24 chỉ số kinh doanh & 12 action queue đầy đủ cùng tùy chỉnh bố cục sẽ hoàn thiện tại Phase 3–13 khi các bảng nghiệp vụ tồn tại.
+21. **Các vấn đề đã biết:** Cần tối ưu query bằng composite index và aggregate query khi triển khai các module bán hàng.

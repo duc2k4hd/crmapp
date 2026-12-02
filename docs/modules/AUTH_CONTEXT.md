@@ -19,5 +19,5 @@
 17. **Module phụ thuộc:** `AUDIT`, `SETTINGS`, `NOTIFICATION`.
 18. **Edge cases:** Khóa brute-force, thu hồi session khi đổi mật khẩu, không dùng lại recovery code đã tiêu thụ, không lộ email tồn tại khi quên mật khẩu.
 19. **Test cases:** `TC-AUTH-01..06` (xem [TEST_MATRIX.md](../TEST_MATRIX.md)).
-20. **Trạng thái phát triển:** `Chưa triển khai` (Hiện chỉ có model `User.php` và migration `users`/`sessions` mặc định của Laravel 13).
-21. **Các vấn đề đã biết:** Cần bổ sung cột `role`, `department_id`, `two_factor_*` ở Phase 1.
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 1)` — Đã hoàn tất `TotpService`, `LoginRequest`, `AuthenticatedSessionController`, `PasswordResetController`, `TwoFactorChallengeController`, `SecurityController`, middleware `EnsureUserIsActive` & `EnsureTwoFactorVerified`, các view `auth/*` & `security/index`, và kiểm thử qua `AuthAndSecurityTest`, `TwoFactorAuthTest`.
+21. **Các vấn đề đã biết:** Phân quyền nhiều vai trò (RBAC chi tiết ngoài Admin) sẽ mở rộng khi triển khai đa nhân sự.

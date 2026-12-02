@@ -19,5 +19,5 @@
 17. **Module phụ thuộc:** Toàn hệ thống.
 18. **Edge cases:** Một transaction chuyển đổi Lead tạo 1 Khách hàng, 1 Liên hệ, 1 Cơ hội và cập nhật 1 Lead -> tất cả dùng chung 1 `correlation_id` để truy vết trọn vẹn.
 19. **Test cases:** Kiểm tra tự động trong toàn bộ các suite test Phase 1–18.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Audit Foundation triển khai ngay ở Phase 1).
-21. **Các vấn đề đã biết:** Cần đánh index `(entity_type, entity_id, created_at)` và `(correlation_id)` để hiển thị tab lịch sử nhanh trên 1 triệu dòng log.
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 1)` — Đã hoàn tất migration `audit_logs`, model `AuditLog`, `AuditLoggerService` (tự redact trường nhạy cảm), `AuditLogController`, view `audit-logs/index` dùng `<x-crm.data-table>`, và kiểm thử qua `AuditAndSearchAndProtectedFileTest`.
+21. **Các vấn đề đã biết:** Job dọn dẹp log phi tài chính theo retention sẽ bổ sung ở Phase 14.

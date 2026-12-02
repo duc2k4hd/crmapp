@@ -1,0 +1,377 @@
+@props([
+    'pageTitle' => null,
+    'breadcrumb' => [],
+])
+
+@php
+    $user = auth()->user();
+    $userSetting = $user?->setting;
+    $compactMode = (bool) ($userSetting?->compact_mode ?? false);
+    $sidebarCollapsedDefault = (bool) ($userSetting?->sidebar_collapsed ?? false);
+    $unreadNotifications = $user ? $user->unreadNotifications()->count() : 0;
+
+    $navGroups = [
+        [
+            'label' => 'Bàn Làm Việc',
+            'items' => [
+                ['label' => 'Tổng Quan', 'route' => 'dashboard', 'icon' => 'layout-dashboard', 'active' => request()->routeIs('dashboard')],
+                ['label' => 'Thông Báo', 'route' => 'notifications.index', 'icon' => 'bell', 'active' => request()->routeIs('notifications.*'), 'badge' => $unreadNotifications > 0 ? $unreadNotifications : null],
+            ],
+        ],
+        [
+            'label' => 'Khách Hàng & Bán Hàng',
+            'items' => [
+                ['label' => 'Ao Cơ Hội', 'phase' => 'P2', 'icon' => 'users'],
+                ['label' => 'Tiềm Năng', 'phase' => 'P2', 'icon' => 'users'],
+                ['label' => 'Khách Hàng', 'phase' => 'P2', 'icon' => 'users'],
+                ['label' => 'Cơ Hội', 'phase' => 'P3', 'icon' => 'briefcase'],
+                ['label' => 'Báo Giá', 'phase' => 'P5', 'icon' => 'file-text'],
+                ['label' => 'Đơn Hàng', 'phase' => 'P6', 'icon' => 'shopping-cart'],
+                ['label' => 'Hàng Hóa', 'phase' => 'P4', 'icon' => 'package'],
+            ],
+        ],
+        [
+            'label' => 'Quản Trị Hệ Thống',
+            'items' => [
+                ['label' => 'Nhật Ký Hệ Thống', 'route' => 'audit-logs.index', 'icon' => 'history', 'active' => request()->routeIs('audit-logs.*')],
+                ['label' => 'Bảo Mật & 2FA', 'route' => 'security.index', 'icon' => 'shield-check', 'active' => request()->routeIs('security.*')],
+                ['label' => 'Cài Đặt Hệ Thống', 'route' => 'settings.index', 'icon' => 'settings', 'active' => request()->routeIs('settings.*')],
+            ],
+        ],
+    ];
+@endphp
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ $pageTitle ?? config('crm.website_title') }}</title>
+    @livewireStyles
+    @vite(['resources/css/app.css', 'resources/js/app.js'], 'assets/build')
+</head>
+<body
+    class="bg-[#F8FAFC] text-[#0F172A] overflow-x-hidden {{ $compactMode ? 'text-[12.5px]' : '' }}"
+    x-data="{
+        sidebarCollapsed: {{ $sidebarCollapsedDefault ? 'true' : 'false' }},
+        searchOpen: false,
+        searchQuery: '',
+        searchGroups: {},
+        searchLoading: false,
+        mobileMoreOpen: false,
+        quickCreateOpen: false,
+        async runSearch() {
+            if (this.searchQuery.trim().length < 2) {
+                this.searchGroups = {};
+                return;
+            }
+            this.searchLoading = true;
+            try {
+                const res = await fetch('{{ route('api.v1.search') }}?q=' + encodeURIComponent(this.searchQuery), {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await res.json();
+                this.searchGroups = data.groups || {};
+            } catch (e) {
+                this.searchGroups = {};
+            } finally {
+                this.searchLoading = false;
+            }
+        }
+    }"
+    x-on:crm-open-global-search.window="searchOpen = true; $nextTick(() => $refs.globalSearchInput?.focus())"
+    x-on:keydown.escape.window="searchOpen = false; mobileMoreOpen = false; quickCreateOpen = false"
+>
+<div class="min-h-screen flex">
+    {{-- Desktop Sidebar --}}
+    <aside
+        class="hidden md:flex flex-col shrink-0 bg-white border-r border-[#E2E8F0] transition-[width] duration-150 select-none"
+        :class="sidebarCollapsed ? 'w-[54px]' : 'w-[220px]'"
+    >
+        <div class="h-[52px] px-3 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-2 min-w-0">
+                <div class="w-7 h-7 rounded bg-[#2563EB] text-white flex items-center justify-center font-semibold text-xs shrink-0">
+                    CR
+                </div>
+                <span x-show="!sidebarCollapsed" class="font-semibold text-[14px] text-[#0F172A] truncate">
+                    {{ config('crm.name') }}
+                </span>
+            </a>
+            <button
+                type="button"
+                @click="sidebarCollapsed = !sidebarCollapsed"
+                class="p-1 rounded text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC]"
+                title="Thu gọn / Mở rộng thanh điều hướng"
+            >
+                <x-crm.icon name="chevron-left" class="w-4 h-4 transition-transform" x-bind:class="sidebarCollapsed ? 'rotate-180' : ''" />
+            </button>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto crm-scrollbar py-2 px-2 space-y-3">
+            @foreach ($navGroups as $group)
+                <div>
+                    <div
+                        x-show="!sidebarCollapsed"
+                        class="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]"
+                    >
+                        {{ $group['label'] }}
+                    </div>
+                    <div class="space-y-0.5">
+                        @foreach ($group['items'] as $item)
+                            @if (isset($item['route']))
+                                <a
+                                    href="{{ route($item['route']) }}"
+                                    class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-[13px] font-medium transition-colors {{ ($item['active'] ?? false) ? 'bg-[#2563EB]/10 text-[#2563EB]' : 'text-[#0F172A] hover:bg-[#F8FAFC]' }}"
+                                    title="{{ $item['label'] }}"
+                                >
+                                    <span class="flex items-center gap-2.5 min-w-0">
+                                        <x-crm.icon :name="$item['icon']" class="w-4 h-4 shrink-0 {{ ($item['active'] ?? false) ? 'text-[#2563EB]' : 'text-[#64748B]' }}" />
+                                        <span x-show="!sidebarCollapsed" class="truncate">{{ $item['label'] }}</span>
+                                    </span>
+                                    @if (!empty($item['badge']))
+                                        <span x-show="!sidebarCollapsed" class="px-1.5 py-0.5 text-[11px] rounded bg-[#DC2626] text-white tabular-nums">
+                                            {{ $item['badge'] }}
+                                        </span>
+                                    @endif
+                                </a>
+                            @else
+                                <div
+                                    class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-[13px] text-[#64748B]/80 cursor-default"
+                                    title="{{ $item['label'] }} (Kế hoạch {{ $item['phase'] }})"
+                                >
+                                    <span class="flex items-center gap-2.5 min-w-0">
+                                        <x-crm.icon :name="$item['icon']" class="w-4 h-4 shrink-0 text-[#64748B]/60" />
+                                        <span x-show="!sidebarCollapsed" class="truncate">{{ $item['label'] }}</span>
+                                    </span>
+                                    <span x-show="!sidebarCollapsed" class="text-[10.5px] px-1 py-0.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B]">
+                                        {{ $item['phase'] }}
+                                    </span>
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
+        </nav>
+    </aside>
+
+    {{-- Main Area --}}
+    <div class="flex-1 min-w-0 flex flex-col pb-16 md:pb-0">
+        {{-- Topbar --}}
+        <header class="h-[52px] bg-white border-b border-[#E2E8F0] px-4 flex items-center justify-between gap-3 sticky top-0 z-30">
+            <div class="flex items-center gap-2 min-w-0 text-[13px]">
+                <a href="{{ route('dashboard') }}" class="md:hidden w-7 h-7 rounded bg-[#2563EB] text-white flex items-center justify-center font-semibold text-xs shrink-0">
+                    CR
+                </a>
+                <nav class="flex items-center gap-1.5 text-[#64748B] truncate" aria-label="Breadcrumb">
+                    <a href="{{ route('dashboard') }}" class="hover:text-[#0F172A]">CRM App</a>
+                    @foreach ($breadcrumb as $crumb)
+                        <span>/</span>
+                        @if (!empty($crumb['url']))
+                            <a href="{{ $crumb['url'] }}" class="hover:text-[#0F172A] truncate">{{ $crumb['label'] }}</a>
+                        @else
+                            <span class="text-[#0F172A] font-medium truncate">{{ $crumb['label'] }}</span>
+                        @endif
+                    @endforeach
+                </nav>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button
+                    type="button"
+                    @click="searchOpen = true; $nextTick(() => $refs.globalSearchInput?.focus())"
+                    class="flex items-center gap-2 h-8 px-2.5 rounded border border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A] text-[12.5px] w-40 sm:w-64 justify-between"
+                >
+                    <span class="flex items-center gap-1.5 truncate">
+                        <x-crm.icon name="search" class="w-3.5 h-3.5 shrink-0" />
+                        <span class="truncate">Tìm kiếm toàn hệ thống...</span>
+                    </span>
+                    <kbd class="hidden sm:inline-block text-[11px] px-1 py-0.5 bg-white border border-[#E2E8F0] rounded text-[#64748B]">Ctrl+K</kbd>
+                </button>
+
+                <a
+                    href="{{ route('notifications.index') }}"
+                    class="relative h-8 w-8 rounded border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center justify-center text-[#0F172A]"
+                    title="Thông báo"
+                >
+                    <x-crm.icon name="bell" class="w-4 h-4" />
+                    @if ($unreadNotifications > 0)
+                        <span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#DC2626] text-white text-[10px] flex items-center justify-center tabular-nums">
+                            {{ $unreadNotifications }}
+                        </span>
+                    @endif
+                </a>
+
+                <div class="relative" x-data="{ open: false }">
+                    <button
+                        type="button"
+                        @click="open = !open"
+                        class="h-8 px-2 rounded border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center gap-2 text-[13px]"
+                    >
+                        <span class="w-5 h-5 rounded bg-[#2563EB] text-white text-[11px] font-semibold flex items-center justify-center">
+                            {{ mb_strtoupper(mb_substr($user?->name ?? 'A', 0, 1)) }}
+                        </span>
+                        <span class="hidden sm:inline max-w-[120px] truncate font-medium">{{ $user?->name }}</span>
+                        <x-crm.icon name="chevron-down" class="w-3.5 h-3.5 text-[#64748B]" />
+                    </button>
+
+                    <div
+                        x-show="open"
+                        @click.outside="open = false"
+                        x-cloak
+                        class="absolute right-0 mt-1 w-52 bg-white border border-[#E2E8F0] rounded-md shadow-sm py-1 z-50 text-[13px]"
+                    >
+                        <div class="px-3 py-2 border-b border-[#E2E8F0]">
+                            <div class="font-medium text-[#0F172A] truncate">{{ $user?->name }}</div>
+                            <div class="text-[11.5px] text-[#64748B] truncate">{{ $user?->email }} · {{ $user?->role }}</div>
+                        </div>
+                        <a href="{{ route('security.index') }}" class="flex items-center gap-2 px-3 py-1.5 hover:bg-[#F8FAFC]">
+                            <x-crm.icon name="shield-check" class="w-4 h-4 text-[#64748B]" />
+                            <span>Bảo mật &amp; 2FA</span>
+                        </a>
+                        <a href="{{ route('settings.index') }}" class="flex items-center gap-2 px-3 py-1.5 hover:bg-[#F8FAFC]">
+                            <x-crm.icon name="settings" class="w-4 h-4 text-[#64748B]" />
+                            <span>Cài đặt hệ thống</span>
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}" class="border-t border-[#E2E8F0] mt-1 pt-1">
+                            @csrf
+                            <button type="submit" class="w-full flex items-center gap-2 px-3 py-1.5 text-left text-[#DC2626] hover:bg-[#F8FAFC]">
+                                <x-crm.icon name="log-out" class="w-4 h-4" />
+                                <span>Đăng xuất</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        {{-- Main Content --}}
+        <main class="flex-1 p-3 sm:p-4 max-w-full">
+            @if (session('status'))
+                <div class="mb-3 px-3 py-2 text-[13px] rounded border border-[#16A34A]/30 bg-[#16A34A]/10 text-[#16A34A]">
+                    {{ session('status') }}
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="mb-3 px-3 py-2 text-[13px] rounded border border-[#DC2626]/30 bg-[#DC2626]/10 text-[#DC2626]">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
+            {{ $slot }}
+        </main>
+    </div>
+</div>
+
+{{-- Mobile Bottom Navigation --}}
+<nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-[#E2E8F0] z-40 grid grid-cols-5 h-14 pb-[env(safe-area-inset-bottom)]">
+    <a href="{{ route('dashboard') }}" class="flex flex-col items-center justify-center gap-0.5 text-[11px] {{ request()->routeIs('dashboard') ? 'text-[#2563EB] font-semibold' : 'text-[#64748B]' }}">
+        <x-crm.icon name="layout-dashboard" class="w-4 h-4" />
+        <span>Tổng Quan</span>
+    </a>
+    <a href="{{ route('settings.index') }}" class="flex flex-col items-center justify-center gap-0.5 text-[11px] {{ request()->routeIs('settings.*') ? 'text-[#2563EB] font-semibold' : 'text-[#64748B]' }}">
+        <x-crm.icon name="settings" class="w-4 h-4" />
+        <span>Cài Đặt</span>
+    </a>
+    <button type="button" @click="quickCreateOpen = true" class="flex flex-col items-center justify-center gap-0.5 text-[11px] text-[#2563EB] font-medium">
+        <span class="w-8 h-8 rounded-full bg-[#2563EB] text-white flex items-center justify-center">
+            <x-crm.icon name="plus" class="w-4 h-4" />
+        </span>
+    </button>
+    <a href="{{ route('notifications.index') }}" class="flex flex-col items-center justify-center gap-0.5 text-[11px] {{ request()->routeIs('notifications.*') ? 'text-[#2563EB] font-semibold' : 'text-[#64748B]' }}">
+        <x-crm.icon name="bell" class="w-4 h-4" />
+        <span>Thông Báo</span>
+    </a>
+    <button type="button" @click="mobileMoreOpen = true" class="flex flex-col items-center justify-center gap-0.5 text-[11px] text-[#64748B]">
+        <x-crm.icon name="menu" class="w-4 h-4" />
+        <span>Thêm Nữa</span>
+    </button>
+</nav>
+
+{{-- Mobile Quick Create / More Bottom Sheet --}}
+<div x-show="quickCreateOpen || mobileMoreOpen" x-cloak class="md:hidden fixed inset-0 z-50 bg-[#0F172A]/40 flex items-end">
+    <div @click.outside="quickCreateOpen = false; mobileMoreOpen = false" class="w-full bg-white rounded-t-lg border-t border-[#E2E8F0] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+            <span class="font-semibold text-[14px]" x-text="quickCreateOpen ? 'Thao Tác Nhanh' : 'Danh Mục Hệ Thống'"></span>
+            <button type="button" @click="quickCreateOpen = false; mobileMoreOpen = false" class="p-2 text-[#64748B]">
+                <x-crm.icon name="x" class="w-4 h-4" />
+            </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-[13px]">
+            <a href="{{ route('audit-logs.index') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
+                <x-crm.icon name="history" class="w-4 h-4 text-[#2563EB]" />
+                <span>Nhật Ký Hệ Thống</span>
+            </a>
+            <a href="{{ route('security.index') }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
+                <x-crm.icon name="shield-check" class="w-4 h-4 text-[#2563EB]" />
+                <span>Bảo Mật &amp; 2FA</span>
+            </a>
+            <a href="{{ route('settings.index', ['group' => 'company']) }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
+                <x-crm.icon name="settings" class="w-4 h-4 text-[#2563EB]" />
+                <span>Doanh Nghiệp</span>
+            </a>
+            <a href="{{ route('settings.index', ['group' => 'sequences']) }}" class="p-2.5 rounded border border-[#E2E8F0] hover:bg-[#F8FAFC] flex items-center gap-2">
+                <x-crm.icon name="file-text" class="w-4 h-4 text-[#2563EB]" />
+                <span>Quy Tắc Sinh Mã</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+{{-- Global Search Command Palette (Ctrl+K) --}}
+<div x-show="searchOpen" x-cloak class="fixed inset-0 z-50 bg-[#0F172A]/40 flex items-start justify-center pt-16 px-3">
+    <div @click.outside="searchOpen = false" class="w-full max-w-[580px] bg-white border border-[#E2E8F0] rounded-md shadow-lg overflow-hidden">
+        <div class="flex items-center gap-2 px-3 py-2.5 border-b border-[#E2E8F0]">
+            <x-crm.icon name="search" class="w-4 h-4 text-[#64748B] shrink-0" />
+            <input
+                x-ref="globalSearchInput"
+                type="text"
+                x-model="searchQuery"
+                x-on:input.debounce.250ms="runSearch()"
+                placeholder="Tìm phân hệ, nhân sự, phòng ban, nhật ký (gõ ít nhất 2 ký tự)..."
+                class="w-full text-[13.5px] bg-transparent outline-none text-[#0F172A]"
+            >
+            <button type="button" @click="searchOpen = false" class="text-[11px] px-1.5 py-0.5 border border-[#E2E8F0] rounded text-[#64748B]">
+                ESC
+            </button>
+        </div>
+
+        <div class="max-h-[360px] overflow-y-auto crm-scrollbar p-2">
+            <template x-if="searchLoading">
+                <div class="py-6 text-center text-[13px] text-[#64748B]">Đang tìm kiếm...</div>
+            </template>
+
+            <template x-if="!searchLoading && searchQuery.trim().length < 2">
+                <div class="py-6 text-center text-[12.5px] text-[#64748B]">
+                    Nhập tối thiểu 2 ký tự để tìm kiếm trên toàn hệ thống.
+                </div>
+            </template>
+
+            <template x-if="!searchLoading && searchQuery.trim().length >= 2 && Object.keys(searchGroups).length === 0">
+                <div class="py-6 text-center text-[13px] text-[#64748B]">Không tìm thấy kết quả phù hợp.</div>
+            </template>
+
+            <template x-for="(items, groupName) in searchGroups" :key="groupName">
+                <div class="mb-2">
+                    <div class="px-2 py-1 text-[11px] font-semibold uppercase text-[#64748B]" x-text="groupName"></div>
+                    <template x-for="item in items" :key="item.id">
+                        <a :href="item.url" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded hover:bg-[#F8FAFC]">
+                            <div class="min-w-0">
+                                <div class="text-[13px] font-medium text-[#0F172A] truncate" x-text="item.title"></div>
+                                <div class="text-[11.5px] text-[#64748B] truncate" x-text="item.subtitle"></div>
+                            </div>
+                            <span class="text-[11px] px-1.5 py-0.5 rounded bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B] shrink-0" x-text="item.badge"></span>
+                        </a>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </div>
+</div>
+
+@livewireScripts
+</body>
+</html>

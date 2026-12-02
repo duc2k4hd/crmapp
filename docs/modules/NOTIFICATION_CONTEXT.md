@@ -19,5 +19,5 @@
 17. **Module phụ thuộc:** `AUTH`, `ACTIVITY`, `LEAD`, `OPPORTUNITY`, `QUOTATION`, `ORDER`, `CONTRACT`, `DELIVERY`, `RECEIVABLE`, `WARRANTY`, `SUPPORT`.
 18. **Edge cases:** Server sập lúc 07:50 đến 19:00 mới khởi động lại -> KHÔNG gửi email buổi sáng của 08:00 khi đã sang tối; không gửi email cuối ngày nếu không có đầu việc tồn đọng nào.
 19. **Test cases:** Thuộc `TC-AUTO-*`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Thông báo cơ bản trong Shell ở Phase 1; Engine nhắc việc & digest đầy đủ ở Phase 14).
+20. **Trạng thái phát triển:** `Đang triển khai (Trung tâm thông báo Phase 1)` — Đã hoàn tất bảng `notifications`, `scheduler_runs`, `NotificationController`, view `notifications/index` và badge thông báo trên Topbar Shell. Các job nhắc việc, email tổng hợp sáng/tối và delivery logs sẽ triển khai ở Phase 14.
 21. **Các vấn đề đã biết:** Cần cấu hình đúng `APP_TIMEZONE` và timezone hiển thị `Asia/Ho_Chi_Minh` cho Scheduler 08:00 / 22:00.

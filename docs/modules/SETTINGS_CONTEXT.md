@@ -19,5 +19,5 @@
 17. **Module phụ thuộc:** Toàn hệ thống.
 18. **Edge cases:** Hai request đồng thời sinh mã `DH-2026-000001` -> `NumberSequenceGenerator` dùng `lockForUpdate()` đảm bảo 100% tuần tự không trùng.
 19. **Test cases:** Kiểm tra ngay từ Phase 1.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Settings nền tảng triển khai ở Phase 1).
-21. **Các vấn đề đã biết:** Cần tạo config file riêng `config/crm.php` đọc kết hợp env & settings DB an toàn.
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 1)` — Đã hoàn tất `config/crm.php`, `AppSettingsService`, `NumberSequenceGenerator`, `SettingsController`, view `settings/index`, migration `settings` & `number_sequences` & `user_settings`, và kiểm thử qua `SettingsAndSequenceTest`.
+21. **Các vấn đề đã biết:** Nhóm cài đặt SMTP/Integration secrets và danh mục CRM động sẽ mở rộng thêm tại Phase 2 và Phase 14–15.

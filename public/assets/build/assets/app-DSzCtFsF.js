@@ -1,0 +1,1 @@
+document.addEventListener(`keydown`,e=>{(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()===`k`&&(e.preventDefault(),window.dispatchEvent(new CustomEvent(`crm-open-global-search`)))});

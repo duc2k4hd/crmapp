@@ -19,5 +19,5 @@
 17. **Module phụ thuộc:** Tất cả các phân hệ có dữ liệu tìm kiếm.
 18. **Edge cases:** Gõ "cong ty an phat" (không dấu) tìm được "Công Ty TNHH An Phát"; gõ `0901 234 567` tìm được `0901234567`; query chạy trên 100k bản ghi/bảng phải tối ưu index (ưu tiên prefix match / fulltext thay vì `%keyword%` quét toàn bảng khi có thể).
 19. **Test cases:** `TC-UI-*` và kiểm thử hiệu năng tìm kiếm Phase 18.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Khung Command Palette dựng ở Phase 1, mở rộng provider từng phân hệ ở Phase 2–11).
+20. **Trạng thái phát triển:** `Đang triển khai (Nền tảng Phase 1)` — Đã hoàn tất `GlobalSearchService`, `GlobalSearchController` (`/api/v1/search`), Command Palette `Ctrl+K` trên Shell, tìm kiếm tiếng Việt không dấu cho lối tắt phân hệ, nhân sự, phòng ban, audit log, và kiểm thử qua `AuditAndSearchAndProtectedFileTest`. Sẽ gắn thêm provider Khách hàng, Tiềm năng, Cơ hội, Báo giá, Đơn hàng ở các Phase 2–6.
 21. **Các vấn đề đã biết:** Cần theo dõi tốc độ query thực tế khi đạt 100k dòng để cân nhắc Full-Text parser hoặc search engine ngoài nếu benchmark chứng minh cần thiết.
