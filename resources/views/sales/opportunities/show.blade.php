@@ -22,6 +22,9 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('quotations.create', ['opportunity_id' => $opportunity->id, 'customer_id' => $opportunity->customer_id]) }}" class="h-8 px-3 rounded border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[13px] font-medium inline-flex items-center">
+                    + Tạo Báo Giá
+                </a>
                 @if ($opportunity->status === 'open')
                     @if ($wonStage)
                         <form method="POST" action="{{ route('opportunities.move-stage', $opportunity) }}">

@@ -170,6 +170,7 @@ class CustomerController extends Controller
             'contacts' => fn ($q) => $q->orderByPivot('is_primary', 'desc'),
             'noteEntries.creator',
             'opportunities.stage',
+            'quotations',
             'activities.assignee',
         ]);
 

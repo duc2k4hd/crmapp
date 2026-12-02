@@ -75,6 +75,11 @@ class Opportunity extends Model
         return $this->hasMany(OpportunityStageHistory::class)->orderByDesc('changed_at');
     }
 
+    public function quotations(): HasMany
+    {
+        return $this->hasMany(Quotation::class)->orderByDesc('id');
+    }
+
     public function activities(): MorphToMany
     {
         return $this->morphToMany(Activity::class, 'relatable', 'activity_relations')->orderByDesc('created_at');

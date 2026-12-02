@@ -10,6 +10,7 @@ use App\Models\Lead;
 use App\Models\LeadPool;
 use App\Models\Opportunity;
 use App\Models\Product;
+use App\Models\Quotation;
 use App\Models\User;
 use App\Support\AppFormatter;
 
@@ -100,6 +101,27 @@ class GlobalSearchService
                 'subtitle' => implode(' · ', array_filter([$item->code, $item->customer?->name, AppFormatter::money($item->official_value)])),
                 'url' => route('opportunities.show', $item),
                 'badge' => 'Cơ hội',
+            ])->all();
+        }
+
+        $quotations = Quotation::query()
+            ->where(function ($builder) use ($safeLike, $asciiLike): void {
+                $builder->where('code', 'like', $safeLike)
+                    ->orWhere('title', 'like', $safeLike)
+                    ->orWhere('customer_name_snapshot', 'like', $safeLike)
+                    ->orWhere('search_text_ascii', 'like', $asciiLike);
+            })
+            ->orderByDesc('id')
+            ->limit(5)
+            ->get(['id', 'code', 'title', 'customer_name_snapshot', 'grand_total']);
+
+        if ($quotations->isNotEmpty()) {
+            $groups['Báo Giá'] = $quotations->map(fn (Quotation $item): array => [
+                'id' => 'quote-'.$item->id,
+                'title' => $item->code.' — '.$item->title,
+                'subtitle' => $item->customer_name_snapshot.' · '.AppFormatter::money($item->grand_total),
+                'url' => route('quotations.show', $item),
+                'badge' => 'Báo giá',
             ])->all();
         }
 

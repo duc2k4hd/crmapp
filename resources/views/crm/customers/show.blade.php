@@ -47,6 +47,9 @@
                 <a href="{{ route('customers.edit', $customer) }}" class="h-8 px-3 rounded border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[13px] inline-flex items-center">
                     Chỉnh Sửa
                 </a>
+                <a href="{{ route('quotations.create', ['customer_id' => $customer->id]) }}" class="h-8 px-3 rounded border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[13px] font-medium inline-flex items-center">
+                    + Báo Giá
+                </a>
                 <a href="{{ route('contacts.create', ['customer_id' => $customer->id]) }}" class="h-8 px-3 rounded bg-[#2563EB] hover:bg-[#3B82F6] text-white text-[13px] font-medium inline-flex items-center">
                     + Liên Hệ
                 </a>
@@ -233,6 +236,28 @@
                         </div>
                     @empty
                         <div class="py-6 text-center text-[#64748B]">Chưa có cơ hội bán hàng nào của khách hàng này.</div>
+                    @endforelse
+                </div>
+            @elseif ($activeTab === 'quotations')
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-[14px] font-semibold">Báo Giá ({{ $customer->quotations->count() }})</h2>
+                    <a href="{{ route('quotations.create', ['customer_id' => $customer->id]) }}" class="h-8 px-3 rounded bg-[#2563EB] text-white text-[12.5px] font-medium inline-flex items-center">+ Lập Báo Giá</a>
+                </div>
+                <div class="divide-y divide-[#E2E8F0] text-[13px]">
+                    @forelse ($customer->quotations as $quote)
+                        <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <a href="{{ route('quotations.show', $quote) }}" class="font-medium text-[#2563EB] hover:underline">{{ $quote->code }} (v{{ $quote->revision_number }}) — {{ $quote->title }}</a>
+                                <div class="text-[12px] text-[#64748B]">
+                                    Ngày: {{ AppFormatter::date($quote->quotation_date) }} · Hiệu lực đến: {{ AppFormatter::date($quote->valid_until) }} · Trạng thái: {{ $quote->lifecycle_status }}
+                                </div>
+                            </div>
+                            <div class="text-right tabular-nums font-semibold">
+                                {{ AppFormatter::money($quote->grand_total, $quote->currency_code) }}
+                            </div>
+                        </div>
+                    @empty
+                        <div class="py-6 text-center text-[#64748B]">Chưa có báo giá nào của khách hàng này.</div>
                     @endforelse
                 </div>
             @elseif ($activeTab === 'activities')

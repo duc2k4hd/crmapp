@@ -18,9 +18,14 @@ use App\Http\Controllers\Pricing\ProductController;
 use App\Http\Controllers\Pricing\PromotionController;
 use App\Http\Controllers\ProtectedFileController;
 use App\Http\Controllers\Sales\OpportunityController;
+use App\Http\Controllers\Sales\PublicQuotationShareController;
+use App\Http\Controllers\Sales\QuotationController;
 use App\Http\Controllers\Sales\SalesPipelineController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
+
+// Public secure link xem báo giá (token hash + hết hạn + noindex)
+Route::get('/q/{token}', [PublicQuotationShareController::class, 'show'])->name('quotations.public');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -94,6 +99,18 @@ Route::middleware(['auth', 'crm.active', 'crm.2fa'])->group(function (): void {
 
     Route::get('/api/v1/products/search', [ProductController::class, 'searchApi'])->name('api.v1.products.search');
     Route::get('/api/v1/price-policies/resolve', [PricePolicyController::class, 'resolveApi'])->name('api.v1.price-policies.resolve');
+
+    // Quotations (Phase 5)
+    Route::resource('quotations', QuotationController::class)->except(['destroy']);
+    Route::post('/quotations/{quotation}/submit-approval', [QuotationController::class, 'submitApproval'])->name('quotations.submit-approval');
+    Route::post('/quotations/{quotation}/approve', [QuotationController::class, 'approve'])->name('quotations.approve');
+    Route::post('/quotations/{quotation}/reject-approval', [QuotationController::class, 'rejectApproval'])->name('quotations.reject-approval');
+    Route::post('/quotations/{quotation}/send', [QuotationController::class, 'send'])->name('quotations.send');
+    Route::post('/quotations/{quotation}/accept', [QuotationController::class, 'accept'])->name('quotations.accept');
+    Route::post('/quotations/{quotation}/reject-customer', [QuotationController::class, 'rejectCustomer'])->name('quotations.reject-customer');
+    Route::post('/quotations/{quotation}/share-link', [QuotationController::class, 'createShareLink'])->name('quotations.share-link.create');
+    Route::delete('/quotations/{quotation}/share-link', [QuotationController::class, 'revokeShareLink'])->name('quotations.share-link.revoke');
+    Route::get('/quotations/{quotation}/print', [QuotationController::class, 'print'])->name('quotations.print');
 
     // Quản trị & Hệ thống
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

@@ -28,7 +28,7 @@
                 ['label' => 'Khách Hàng', 'route' => 'customers.index', 'icon' => 'users', 'active' => request()->routeIs('customers.*')],
                 ['label' => 'Liên Hệ', 'route' => 'contacts.index', 'icon' => 'users', 'active' => request()->routeIs('contacts.*')],
                 ['label' => 'Cơ Hội', 'route' => 'opportunities.index', 'icon' => 'briefcase', 'active' => request()->routeIs('opportunities.*')],
-                ['label' => 'Báo Giá', 'phase' => 'P5', 'icon' => 'file-text'],
+                ['label' => 'Báo Giá', 'route' => 'quotations.index', 'icon' => 'file-text', 'active' => request()->routeIs('quotations.*')],
                 ['label' => 'Đơn Hàng', 'phase' => 'P6', 'icon' => 'shopping-cart'],
             ],
         ],

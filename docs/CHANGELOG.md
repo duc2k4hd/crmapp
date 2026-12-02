@@ -1,5 +1,14 @@
 # Lịch Sử Thay Đổi (`CHANGELOG.md`)
 
+## [0.6.0-phase5] - 02/12/2026
+### Đã hoàn thành (Phase 5 — Quotation / Báo giá)
+- Tạo migration `2026_12_02_000005_create_quotation_tables.php` (`quotations`, `quotation_revisions`, `quotation_lines`) và 3 Models tương ứng, liên kết ngược từ `Customer` và `Opportunity`.
+- Triển khai `SaveQuotationAction` (tính lại toàn bộ tiền phía server bằng `PricingEngine`, lưu snapshot khách hàng/hàng hóa/đơn vị, tự tạo `QuotationRevision` mới và reset trạng thái duyệt khi sửa báo giá đã gửi/đã duyệt).
+- Triển khai `QuotationLifecycleService` (gửi duyệt, phê duyệt, từ chối duyệt có lý do, đánh dấu gửi khách có chặn duyệt & cảnh báo giá sàn, khách chấp nhận/từ chối, tạo & thu hồi link chia sẻ bảo mật SHA-256 `/q/{token}`) và `QuotationRevisionDiffService` (so sánh chênh lệch chính xác 2 phiên bản).
+- Xây dựng `QuotationController`, `PublicQuotationShareController` và 4 giao diện (`index`, `form` tốc độ cao hỗ trợ tìm hàng server-side/tự áp giá/paste từ Excel, `show` kèm so sánh 2 revision, `print` mẫu A4 tiếng Việt nhúng `Be Vietnam Pro`).
+- Tích hợp Báo giá vào Sidebar, Global Search, Customer 360 Tab `Báo Giá` và nút `+ Tạo Báo Giá` trên Chi tiết Cơ hội.
+- Pass toàn bộ PHPUnit test suite (`QuotationTest` + 34 tests cũ), Laravel Pint và Vite build.
+
 ## [0.5.0-phase4] - 02/12/2026
 ### Đã hoàn thành (Phase 4 — Product & Pricing Engine)
 - Tạo migration `2026_12_02_000004_create_product_and_pricing_tables.php`, 10 Models và `ProductPricingSeeder` (tiền tệ VND/USD, ĐVT chuẩn, danh mục, thương hiệu).
