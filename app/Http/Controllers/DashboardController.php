@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domains\Reporting\Services\BusinessReportService;
 use App\Models\Activity;
 use App\Models\AuditLog;
 use App\Models\Customer;
@@ -33,14 +34,20 @@ class DashboardController extends Controller
             ->selectRaw('COUNT(*) as cnt, COALESCE(SUM(official_value), 0) as pipeline_sum, COALESCE(SUM(weighted_value), 0) as forecast_sum')
             ->first();
 
-        $today = now(config('crm.business_timezone'))->toDateString();
+        $nowTz = now(config('crm.business_timezone'));
+        $today = $nowTz->toDateString();
+        $monthStart = $nowTz->copy()->startOfMonth()->toDateString();
+        $monthEnd = $nowTz->copy()->endOfMonth()->toDateString();
+
+        $reportService = app(BusinessReportService::class);
+        $recSummary = $reportService->receivableSummary($today);
 
         $businessStats = [
-            'today_sales' => AppFormatter::money(0),
-            'month_sales' => AppFormatter::money(0),
-            'collected_amount' => AppFormatter::money(0),
-            'receivable_balance' => AppFormatter::money(0),
-            'overdue_receivable' => AppFormatter::money(0),
+            'today_sales' => AppFormatter::money($reportService->netSalesInPeriod($today, $today)),
+            'month_sales' => AppFormatter::money($reportService->netSalesInPeriod($monthStart, $monthEnd)),
+            'collected_amount' => AppFormatter::money($reportService->collectedInPeriod($monthStart, $monthEnd)),
+            'receivable_balance' => AppFormatter::money($recSummary['total_receivable']),
+            'overdue_receivable' => AppFormatter::money($recSummary['overdue_receivable']),
             'open_opportunities_count' => (int) ($openOpp?->cnt ?? 0),
             'pipeline_value' => AppFormatter::money($openOpp?->pipeline_sum ?? 0),
             'weighted_forecast' => AppFormatter::money($openOpp?->forecast_sum ?? 0),

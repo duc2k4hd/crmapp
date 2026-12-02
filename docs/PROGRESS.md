@@ -1,8 +1,8 @@
 # Tiến Độ Triển Khai Dự Án (`PROGRESS.md`)
 
 - **Cập nhật lần cuối:** 02/12/2026
-- **Phase đang thực hiện:** Phase 12 — Marketing Campaigns & Attribution (`Đã hoàn tất`)
-- **Phase tiếp theo:** Phase 13 — Targets (Mục tiêu KPI) & Business Reports (Dashboard kinh doanh hoàn chỉnh + Hệ thống báo cáo tổng hợp đối chiếu trực tiếp từ sổ cái)
+- **Phase đang thực hiện:** Phase 13 — Targets (KPI), Business Reports & Executive Dashboard (`Đã hoàn tất`)
+- **Phase tiếp theo:** Phase 14 — Automation, Workflow Engine, Approval đa cấp & Custom Fields
 
 ---
 
@@ -22,5 +22,6 @@
 | Phase 9 | Invoice, Payment & Receivable | Hoàn tất | 100% | Hóa đơn (chặn đơn `sales_status = draft`), Thanh toán & Phân bổ đa đơn + tiền trả trước, Công nợ một nguồn duy nhất & 5 bậc tuổi nợ, đủ 4 KPI thật trên Customer 360. |
 | Phase 10 | Sales Return & E2E 8 bước | Hoàn tất | 100% | Trả lại hàng bán 4 bước tách bạch (Kho bán/cách ly + giảm doanh số + bù trừ công nợ) & Pass Kịch bản nghiệm thu E2E 8 bước bắt buộc. |
 | Phase 11 | Customer Care | Hoàn tất | 100% | Thẻ chăm sóc (`trigger_event_key`), Phiếu tư vấn, Ticket SLA 4 mức ưu tiên & Reopen, Bảo hành theo Serial + Đổi mới Serial lưu vết. |
-| Phase 12 | Marketing & Attribution | Hoàn tất | 100% | Đã triển khai `2026_12_02_000012_create_marketing_campaign_tables` (`campaigns`, `campaign_members`, `campaign_attributions`), `CampaignService` (chống phân bổ > 100% tổng tỷ trọng cho 1 đơn hàng, tôn trọng `unsubscribed`, tính CPL/CPA/ROI bằng `bcmath`), giao diện `/campaigns`; 53/53 PHPUnit tests pass (581 assertions). |
-| Phase 13–19 | Targets & Reports -> Production | Chưa bắt đầu | 0% | Phụ thuộc các Phase trước theo `DEVELOPMENT_PLAN.md`. |
+| Phase 12 | Marketing & Attribution | Hoàn tất | 100% | Chiến dịch Marketing, quản lý thành viên & opt-out, Attribution chống đếm trùng (>100%), tính CPL/CPA/ROI bằng `bcmath`. |
+| Phase 13 | Targets, Reports & Dashboard | Hoàn tất | 100% | Đã triển khai `2026_12_02_000013_create_sales_targets_table`, `BusinessReportService` (chuẩn `REPORT_FORMULAS.md` dùng `bcmath` & `whereDate`), hoàn thiện Dashboard kinh doanh với số liệu thực 100%, Trung tâm Báo cáo `/reports` và Mục tiêu KPI `/targets`; 54/54 PHPUnit tests pass (600 assertions). |
+| Phase 14–19 | Automation -> Production | Chưa bắt đầu | 0% | Phụ thuộc các Phase trước theo `DEVELOPMENT_PLAN.md`. |

@@ -64,6 +64,13 @@
             ],
         ],
         [
+            'label' => 'Báo Cáo & KPI',
+            'items' => [
+                ['label' => 'Báo Cáo Kinh Doanh', 'route' => 'reports.index', 'icon' => 'layout-dashboard', 'active' => request()->routeIs('reports.*')],
+                ['label' => 'Mục Tiêu KPI', 'route' => 'targets.index', 'icon' => 'check', 'active' => request()->routeIs('targets.*')],
+            ],
+        ],
+        [
             'label' => 'Quản Trị Hệ Thống',
             'items' => [
                 ['label' => 'Quy Trình Bán Hàng', 'route' => 'pipelines.index', 'icon' => 'briefcase', 'active' => request()->routeIs('pipelines.*')],

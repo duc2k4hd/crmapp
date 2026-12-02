@@ -27,6 +27,8 @@ use App\Http\Controllers\Pricing\PricePolicyController;
 use App\Http\Controllers\Pricing\ProductController;
 use App\Http\Controllers\Pricing\PromotionController;
 use App\Http\Controllers\ProtectedFileController;
+use App\Http\Controllers\Reporting\ReportController;
+use App\Http\Controllers\Reporting\SalesTargetController;
 use App\Http\Controllers\Sales\ContractController;
 use App\Http\Controllers\Sales\OpportunityController;
 use App\Http\Controllers\Sales\OrderController;
@@ -220,6 +222,11 @@ Route::middleware(['auth', 'crm.active', 'crm.2fa'])->group(function (): void {
     Route::post('/campaigns/{campaign}/members', [CampaignController::class, 'addMember'])->name('campaigns.members.store');
     Route::post('/campaign-members/{member}/unsubscribe', [CampaignController::class, 'unsubscribe'])->name('campaign-members.unsubscribe');
     Route::post('/campaigns/{campaign}/attribute-order', [CampaignController::class, 'attributeOrder'])->name('campaigns.attribute-order');
+
+    // Targets & Business Reports (Phase 13)
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/targets', [SalesTargetController::class, 'index'])->name('targets.index');
+    Route::post('/targets', [SalesTargetController::class, 'store'])->name('targets.store');
 
     // Quản trị & Hệ thống
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

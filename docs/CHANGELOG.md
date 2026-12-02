@@ -1,5 +1,12 @@
 # Lịch Sử Thay Đổi (`CHANGELOG.md`)
 
+## [0.14.0-phase13] - 02/12/2026
+### Đã hoàn thành (Phase 13 — Targets, Business Reports & Executive Dashboard)
+- Tạo migration `2026_12_02_000013_create_sales_targets_table.php` và Model `SalesTarget`.
+- Triển khai `BusinessReportService` tuân thủ 100% công thức trong `REPORT_FORMULAS.md` bằng `bcmath` (Doanh số thuần, Thực thu verified, Công nợ & 5 bậc tuổi nợ, Pipeline & Weighted Forecast, Win Rate, Tỷ lệ chuyển đổi Lead & Báo giá duy nhất, Top Khách hàng, Top Hàng hóa và đo lường đạt KPI `evaluateTarget()`).
+- Hoàn thiện `DashboardController` với số liệu thật 100% cho toàn bộ chỉ tiêu kinh doanh; xây dựng giao diện Trung tâm Báo cáo `/reports` và Mục tiêu KPI `/targets`, thêm nhóm Báo Cáo & KPI vào Sidebar.
+- Pass 54/54 PHPUnit tests (600 assertions), Laravel Pint và Vite build.
+
 ## [0.13.0-phase12] - 02/12/2026
 ### Đã hoàn thành (Phase 12 — Marketing Campaigns & Attribution)
 - Tạo migration `2026_12_02_000012_create_marketing_campaign_tables.php` (`campaigns`, `campaign_members`, `campaign_attributions`) và 3 Models tương ứng.
