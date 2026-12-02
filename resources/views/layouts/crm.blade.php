@@ -149,32 +149,36 @@
     x-on:crm-open-global-search.window="searchOpen = true; $nextTick(() => $refs.globalSearchInput?.focus())"
     x-on:keydown.escape.window="searchOpen = false; mobileMoreOpen = false; quickCreateOpen = false"
 >
-<div class="min-h-screen flex">
+<div class="min-h-screen md:h-screen md:overflow-hidden flex">
     {{-- Desktop Sidebar --}}
     <aside
-        class="hidden md:flex flex-col shrink-0 bg-white border-r border-[#E2E8F0] transition-[width] duration-150 select-none"
-        :class="sidebarCollapsed ? 'w-[54px]' : 'w-[220px]'"
+        class="hidden md:flex flex-col shrink-0 h-full overflow-hidden bg-white border-r border-[#E2E8F0] transition-[width] duration-150 select-none"
+        :class="sidebarCollapsed ? 'w-[58px]' : 'w-[224px]'"
     >
-        <div class="h-[52px] px-3 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-2 min-w-0">
+        <div
+            class="h-[52px] shrink-0 border-b border-[#E2E8F0] flex items-center"
+            :class="sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-3 gap-2'"
+        >
+            <a x-show="!sidebarCollapsed" href="{{ route('dashboard') }}" class="flex items-center gap-2 min-w-0">
                 <div class="w-7 h-7 rounded bg-[#2563EB] text-white flex items-center justify-center font-semibold text-xs shrink-0">
                     CR
                 </div>
-                <span x-show="!sidebarCollapsed" class="font-semibold text-[14px] text-[#0F172A] truncate">
+                <span class="font-semibold text-[14px] text-[#0F172A] truncate">
                     {{ config('crm.name') }}
                 </span>
             </a>
             <button
                 type="button"
                 @click="sidebarCollapsed = !sidebarCollapsed"
-                class="p-1 rounded text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC]"
-                title="Thu gọn / Mở rộng thanh điều hướng"
+                class="w-7 h-7 rounded flex items-center justify-center text-[#64748B] hover:text-[#2563EB] hover:bg-[#2563EB]/10 transition-colors shrink-0"
+                :class="sidebarCollapsed ? 'bg-[#F8FAFC] border border-[#E2E8F0]' : ''"
+                :title="sidebarCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'"
             >
                 <x-crm.icon name="chevron-left" class="w-4 h-4 transition-transform" x-bind:class="sidebarCollapsed ? 'rotate-180' : ''" />
             </button>
         </div>
 
-        <nav class="flex-1 overflow-y-auto crm-scrollbar py-2 px-2 space-y-3">
+        <nav class="flex-1 overflow-y-auto crm-no-scrollbar py-2 px-2 space-y-3">
             @foreach ($navGroups as $group)
                 <div>
                     <div
@@ -188,7 +192,8 @@
                             @if (isset($item['route']))
                                 <a
                                     href="{{ route($item['route']) }}"
-                                    class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-[13px] font-medium transition-colors {{ ($item['active'] ?? false) ? 'bg-[#2563EB]/10 text-[#2563EB]' : 'text-[#0F172A] hover:bg-[#F8FAFC]' }}"
+                                    class="flex items-center gap-2 py-1.5 rounded text-[13px] font-medium transition-colors {{ ($item['active'] ?? false) ? 'bg-[#2563EB]/10 text-[#2563EB]' : 'text-[#0F172A] hover:bg-[#F8FAFC]' }}"
+                                    :class="sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-2.5'"
                                     title="{{ $item['label'] }}"
                                 >
                                     <span class="flex items-center gap-2.5 min-w-0">
@@ -203,7 +208,8 @@
                                 </a>
                             @else
                                 <div
-                                    class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-[13px] text-[#64748B]/80 cursor-default"
+                                    class="flex items-center gap-2 py-1.5 rounded text-[13px] text-[#64748B]/80 cursor-default"
+                                    :class="sidebarCollapsed ? 'justify-center px-0' : 'justify-between px-2.5'"
                                     title="{{ $item['label'] }} (Kế hoạch {{ $item['phase'] }})"
                                 >
                                     <span class="flex items-center gap-2.5 min-w-0">
@@ -223,9 +229,9 @@
     </aside>
 
     {{-- Main Area --}}
-    <div class="flex-1 min-w-0 flex flex-col pb-16 md:pb-0">
+    <div class="flex-1 min-w-0 md:h-full flex flex-col md:overflow-hidden pb-16 md:pb-0">
         {{-- Topbar --}}
-        <header class="h-[52px] bg-white border-b border-[#E2E8F0] px-4 flex items-center justify-between gap-3 sticky top-0 z-30">
+        <header class="h-[52px] shrink-0 bg-white border-b border-[#E2E8F0] px-4 flex items-center justify-between gap-3 sticky top-0 z-30">
             <div class="flex items-center gap-2 min-w-0 text-[13px]">
                 <a href="{{ route('dashboard') }}" class="md:hidden w-7 h-7 rounded bg-[#2563EB] text-white flex items-center justify-center font-semibold text-xs shrink-0">
                     CR
@@ -313,7 +319,7 @@
         </header>
 
         {{-- Main Content --}}
-        <main class="flex-1 p-3 sm:p-4 max-w-full">
+        <main class="flex-1 md:overflow-y-auto crm-no-scrollbar p-3 sm:p-4 max-w-full">
             @if (session('status'))
                 <div class="mb-3 px-3 py-2 text-[13px] rounded border border-[#16A34A]/30 bg-[#16A34A]/10 text-[#16A34A]">
                     {{ session('status') }}

@@ -63,3 +63,12 @@
 .crm-scrollbar::-webkit-scrollbar-track {
     background-color: transparent;
 }
+
+.crm-no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.crm-no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
