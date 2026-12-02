@@ -13,6 +13,7 @@ use App\Models\Opportunity;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use App\Models\Warehouse;
 use App\Support\AppFormatter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -119,12 +120,14 @@ class OrderController extends Controller
         $order->load([
             'customer', 'contact', 'quotation', 'opportunity', 'contract', 'contracts', 'owner', 'lines',
             'salesRecognitionRequests', 'salesRecognitionEntries.allocations.user', 'salesRecognitionReversals',
+            'deliveries.warehouse', 'purchaseRequests',
         ]);
 
         return view('sales.orders.show', [
             'pageTitle' => "{$order->code} | Đơn Hàng | CRM App",
             'order' => $order,
             'netRecognizedSales' => $this->salesRecognitionService->netSalesForOrder($order->id),
+            'warehouses' => Warehouse::query()->where('is_active', true)->where('is_quarantine', false)->orderByDesc('is_default')->get(),
         ]);
     }
 

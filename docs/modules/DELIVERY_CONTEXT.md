@@ -18,6 +18,6 @@
 16. **Công thức:** `order.delivery_status = 'delivered'` khi mọi dòng hàng vật lý đều có `delivered_qty >= ordered_qty - cancelled_qty`.
 17. **Module phụ thuộc:** `ORDER`, `INVENTORY`, `WARRANTY`, `INTEGRATION`, `DOCUMENT_TEMPLATE`.
 18. **Edge cases:** Đơn hàng có cả hàng vật lý và dịch vụ (dịch vụ không qua phiếu xuất kho vật lý hoặc hoàn tất theo nghiệm thu riêng); giao lần 1 được 6/10, lần 2 giao 4/10 bị khách từ chối nhận 4 -> hoàn nhập kho.
-19. **Test cases:** `TC-DEL-01..08`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 8).
+19. **Test cases:** `InventoryAndDeliveryTest` (`TC-DEL-01..08`).
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 8)`.
 21. **Các vấn đề đã biết:** Chưa có.

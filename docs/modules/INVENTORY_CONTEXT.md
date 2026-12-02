@@ -18,6 +18,6 @@
 16. **Công thức:** `available_qty = on_hand_qty - reserved_qty` (không cộng `incoming_qty` vào tồn thực tế).
 17. **Module phụ thuộc:** `PRODUCT`, `ORDER`, `DELIVERY`, `SALES_RETURN`, `PURCHASE_REQUEST`, `INTEGRATION`.
 18. **Edge cases:** Hai đơn hàng bấm Giữ hàng cùng lúc cho 1 mặt hàng chỉ còn tồn = 5; xuất kho theo ĐVT thùng quy đổi ra 12 cái; hoàn hàng lỗi phải nhập vào kho cách ly (`is_quarantine = true`) chứ không vào kho bán được.
-19. **Test cases:** `TC-INV-01..10`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 8).
+19. **Test cases:** `InventoryAndDeliveryTest` (`TC-INV-01..10`).
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 8)`.
 21. **Các vấn đề đã biết:** Cần kiểm thử concurrency thực tế trên MySQL InnoDB.

@@ -1,5 +1,14 @@
 # Lịch Sử Thay Đổi (`CHANGELOG.md`)
 
+## [0.9.0-phase8] - 02/12/2026
+### Đã hoàn thành (Phase 8 — Inventory Ledger, Delivery & Purchase Request)
+- Tạo migration `2026_12_02_000008_create_inventory_delivery_and_purchase_request_tables.php` (8 bảng: `warehouses`, `stock_balances`, `stock_movements`, `stock_reservations`, `deliveries`, `delivery_lines`, `purchase_requests`, `purchase_request_lines`), 8 Models và `InventorySeeder` (`KHO-CHINH` mặc định và `KHO-CACHLY` hàng hỏng).
+- Triển khai `InventoryLedgerService` (nhập/xuất/giữ hàng/giải phóng giữ hàng/rebuild số dư trong `DB::transaction` + `lockForUpdate()`, `available_qty = on_hand_qty - reserved_qty`, chặn âm kho, chống lặp bằng `idempotency_key`).
+- Triển khai `DeliveryFulfillmentService` (tạo nhiều phiếu giao trên 1 đơn hàng, tách bạch bước `issued` trừ tồn vật lý với bước `delivered` cộng `order_lines.delivered_qty` & cập nhật `orders.delivery_status`, hỗ trợ hoàn hàng giao thất bại về kho chính hoặc kho cách ly).
+- Triển khai `PurchaseRequestService` (tính số lượng thiếu tồn thực tế chống tạo trùng yêu cầu mua mở, phê duyệt và xác nhận nhập kho tăng tồn thật).
+- Xây dựng giao diện `/inventory`, `/deliveries`, `/purchase-requests`, tích hợp vào Chi tiết Đơn hàng và Sidebar.
+- Pass 45/45 PHPUnit tests (424 assertions), Laravel Pint và Vite build.
+
 ## [0.8.0-phase7] - 02/12/2026
 ### Đã hoàn thành (Phase 7 — Sales Recognition Ledger)
 - Tạo migration `2026_12_02_000007_create_sales_recognition_tables.php` (`sales_recognition_requests`, `sales_recognition_entries`, `sales_recognition_allocations`, `sales_recognition_reversals`, bổ sung cột snapshot `order_lines.is_sales_recognized`) và 4 Models tương ứng.

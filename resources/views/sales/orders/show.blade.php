@@ -215,4 +215,42 @@
             @endforeach
         </div>
     </div>
+
+    {{-- Khối Giao Hàng & Yêu Cầu Mua Hàng (Phase 8) --}}
+    <div class="bg-white border border-[#E2E8F0] rounded-md p-4 mt-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-[14px] font-semibold text-[#0F172A]">Giao Hàng ({{ $order->deliveries->count() }}) &amp; Yêu Cầu Mua Hàng</h2>
+            @if (! in_array($order->order_status, ['draft', 'cancelled'], true))
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('orders.deliveries.create', $order) }}" class="h-8 px-3 rounded bg-[#2563EB] text-white text-[12.5px] font-medium inline-flex items-center">
+                        + Tạo Phiếu Giao Hàng
+                    </a>
+                    @if ($warehouses->isNotEmpty())
+                        <form method="POST" action="{{ route('orders.purchase-requests.store', $order) }}">
+                            @csrf
+                            <input type="hidden" name="warehouse_id" value="{{ $warehouses->first()->id }}">
+                            <button type="submit" class="h-8 px-3 rounded border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[12.5px]">
+                                + Tạo Yêu Cầu Mua (Thiếu Tồn)
+                            </button>
+                        </form>
+                    @endif
+                </div>
+            @endif
+        </div>
+
+        <div class="divide-y divide-[#E2E8F0] text-[13px]">
+            @forelse ($order->deliveries as $del)
+                <div class="py-2 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <a href="{{ route('deliveries.show', $del) }}" class="font-mono font-medium text-[#2563EB] hover:underline">{{ $del->code }}</a>
+                        · Kho: {{ $del->warehouse?->name }}
+                        · Trạng thái: <span class="font-medium">{{ $del->status }}</span>
+                    </div>
+                    <a href="{{ route('deliveries.show', $del) }}" class="text-[12.5px] text-[#2563EB] hover:underline">Xem phiếu giao</a>
+                </div>
+            @empty
+                <div class="py-4 text-center text-[#64748B]">Chưa có phiếu giao hàng nào cho đơn hàng này.</div>
+            @endforelse
+        </div>
+    </div>
 </x-layouts.crm>

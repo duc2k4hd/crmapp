@@ -18,6 +18,6 @@
 16. **Công thức:** `shortage_qty = max(0, remaining_to_deliver - available_qty - already_requested_open_qty)`.
 17. **Module phụ thuộc:** `ORDER`, `INVENTORY`, `SUPPLIER`, `APPROVAL`, `INTEGRATION`.
 18. **Edge cases:** Hai nhân viên cùng bấm tạo yêu cầu mua cho cùng một đơn hàng thiếu hàng; hủy đơn hàng nguồn khi yêu cầu mua đã duyệt.
-19. **Test cases:** `TC-PR-01..05`.
-20. **Trạng thái phát triển:** `Chưa triển khai` (Kế hoạch Phase 8; phân hệ mua hàng/PO đầy đủ tách phase mở rộng nếu cần).
+19. **Test cases:** `InventoryAndDeliveryTest` (`TC-PR-01..05`).
+20. **Trạng thái phát triển:** `Đã triển khai và kiểm thử (Phase 8)`.
 21. **Các vấn đề đã biết:** Cần tránh hiểu nhầm `incoming_qty` thành tồn khả dụng để giữ hàng.

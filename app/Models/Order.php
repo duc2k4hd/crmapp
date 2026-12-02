@@ -119,6 +119,21 @@ class Order extends Model
         return $this->hasMany(SalesRecognitionReversal::class)->orderByDesc('id');
     }
 
+    public function deliveries(): HasMany
+    {
+        return $this->hasMany(Delivery::class)->orderByDesc('id');
+    }
+
+    public function stockReservations(): HasMany
+    {
+        return $this->hasMany(StockReservation::class)->orderByDesc('id');
+    }
+
+    public function purchaseRequests(): HasMany
+    {
+        return $this->hasMany(PurchaseRequest::class)->orderByDesc('id');
+    }
+
     public function isEditable(): bool
     {
         return $this->order_status === 'draft'

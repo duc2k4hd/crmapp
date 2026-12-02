@@ -12,6 +12,9 @@ use App\Http\Controllers\CrmCore\LeadPoolController;
 use App\Http\Controllers\CustomerCare\ActivityController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GlobalSearchController;
+use App\Http\Controllers\Inventory\DeliveryController;
+use App\Http\Controllers\Inventory\InventoryController;
+use App\Http\Controllers\Inventory\PurchaseRequestController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Pricing\PricePolicyController;
 use App\Http\Controllers\Pricing\ProductController;
@@ -139,6 +142,26 @@ Route::middleware(['auth', 'crm.active', 'crm.2fa'])->group(function (): void {
     Route::post('/orders/{order}/sales-recognition/approve', [SalesRecognitionController::class, 'approve'])->name('orders.sales-recognition.approve');
     Route::post('/orders/{order}/sales-recognition/reject', [SalesRecognitionController::class, 'reject'])->name('orders.sales-recognition.reject');
     Route::post('/orders/{order}/sales-recognition/cancel', [SalesRecognitionController::class, 'cancel'])->name('orders.sales-recognition.cancel');
+
+    // Inventory, Deliveries & Purchase Requests (Phase 8)
+    Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
+    Route::post('/inventory/receive', [InventoryController::class, 'receive'])->name('inventory.receive');
+    Route::post('/order-lines/{orderLine}/reserve', [InventoryController::class, 'reserveOrderLine'])->name('inventory.reserve');
+    Route::post('/stock-reservations/{reservation}/release', [InventoryController::class, 'releaseReservation'])->name('inventory.reservations.release');
+
+    Route::get('/deliveries', [DeliveryController::class, 'index'])->name('deliveries.index');
+    Route::get('/orders/{order}/deliveries/create', [DeliveryController::class, 'createFromOrder'])->name('orders.deliveries.create');
+    Route::post('/orders/{order}/deliveries', [DeliveryController::class, 'storeFromOrder'])->name('orders.deliveries.store');
+    Route::get('/deliveries/{delivery}', [DeliveryController::class, 'show'])->name('deliveries.show');
+    Route::post('/deliveries/{delivery}/issue', [DeliveryController::class, 'issue'])->name('deliveries.issue');
+    Route::post('/deliveries/{delivery}/mark-delivered', [DeliveryController::class, 'markDelivered'])->name('deliveries.mark-delivered');
+    Route::post('/deliveries/{delivery}/return', [DeliveryController::class, 'markReturned'])->name('deliveries.return');
+    Route::post('/deliveries/{delivery}/cancel', [DeliveryController::class, 'cancel'])->name('deliveries.cancel');
+
+    Route::get('/purchase-requests', [PurchaseRequestController::class, 'index'])->name('purchase-requests.index');
+    Route::post('/orders/{order}/purchase-requests', [PurchaseRequestController::class, 'storeFromOrder'])->name('orders.purchase-requests.store');
+    Route::post('/purchase-requests/{purchaseRequest}/approve', [PurchaseRequestController::class, 'approve'])->name('purchase-requests.approve');
+    Route::post('/purchase-requests/{purchaseRequest}/receive', [PurchaseRequestController::class, 'receive'])->name('purchase-requests.receive');
 
     // Quản trị & Hệ thống
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
